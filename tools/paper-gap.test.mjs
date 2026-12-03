@@ -236,3 +236,22 @@ test('the correction window without a suggestion is the manual one, as before', 
   assert.doesNotMatch(modal, /data-paper-row-prefill/);
   assert.match(modal, /id="paperRowQty"[^>]*value="24"/, 'the values read, as before');
 });
+
+// v423: note 1 was one long photo, split into two parts for the reading (v414) — its two "pages" are the parts of one paper
+// page. The gap is measured per part, so the texts name the part; every row is on "עמוד 1 מתוך 1" (see paper-page-number.test.mjs).
+test('v423: a note photographed once and split in two is one page; the gap is in the top part of the photo', () => {
+  const draft = fieldDraft();
+  Object.assign(draft.aiScan.perDocument[0], { cropReasons: ['split', 'split'], photoQuality: [{ splitPart: 1, splitParts: 2 }, { splitPart: 2, splitParts: 2 }] });
+  const c = open(draft);
+  assert.equal(c.run('receiptPaperScanState'), 'failed');
+  assert.equal(json(c, 'yotvataPaperGaps()')[0].gap.page, 1, 'the gap is measured on the first image, as before');
+  assert.match(banner(c), /כנראה מספר באחת השורות נקרא לא נכון\. ההפרש בעמוד 1, בחלק העליון של הצילום\. בדוק מול הנייר/);
+  const html = panel(c);
+  assert.match(strip(html), /^תעודה TEST-GAP-1 לא מתאזנת · ההפרש בעמוד 1, בחלק העליון של הצילום /);
+  const card = strip(gapCard(html));
+  assert.match(card, /ההפרש בעמוד 1, בחלק העליון של הצילום: קריאה אחרת של החלק הזה מסתכמת ל-₪363\.72 במקום ₪307\.32\. בדוק מול הנייר את השורות האלה:/);
+  assert.match(card, /לאבנה בדיקה עמוד 1 מתוך 1 · שורה מודפסת 2 /);
+  assert.deepEqual(json(c, '[0, 5, 6].map(i => aiSourceRow(0, i).position)'), ['עמוד 1 מתוך 1 · שורה מודפסת 1', 'עמוד 1 מתוך 1 · שורה מודפסת 6', 'עמוד 1 מתוך 1 · שורה מודפסת 7']);
+  // Note 2 (a whole photo) is unchanged
+  assert.equal(c.run('aiSourceRow(1, 0).position'), 'עמוד 1 מתוך 1 · שורה מודפסת 1');
+});

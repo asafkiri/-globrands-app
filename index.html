@@ -1330,9 +1330,9 @@ function yotvataPhotoGateHtml() {
   const cards = aiScanDocuments.map((doc, i) => {
     const cached = yotvataCachedDoc(doc);
     const pages = doc.pages.map((p, j) => '<div class="relative w-24 shrink-0">' +
-      '<button data-role="ai-review-page" data-doc="' + i + '" data-page="' + j + '" class="w-24 h-28 border-2 rounded-xl overflow-hidden ' + (p.orientationConfirmed ? 'border-emerald-400' : 'border-amber-400') + '"><img src="' + p.dataUrl + '" class="w-full h-full object-contain" alt="עמוד ' + (j + 1) + '"></button>' +
+      '<button data-role="ai-review-page" data-doc="' + i + '" data-page="' + j + '" class="w-24 h-28 border-2 rounded-xl overflow-hidden ' + (p.orientationConfirmed ? 'border-emerald-400' : 'border-amber-400') + '"><img src="' + p.dataUrl + '" class="w-full h-full object-contain" alt="' + aiPageLabel(p, j, i) + '"></button>' +
       '<button data-role="ai-remove-page" data-doc="' + i + '" data-page="' + j + '" class="absolute top-1 left-1 bg-rose-600 text-white rounded-full w-7 h-7" aria-label="מחק עמוד">×</button>' +
-      '<div class="text-xs font-bold text-center">' + aiPageLabel(p, j) + (p.orientationConfirmed ? ' ✓' : ' · אשר כיוון') + '</div></div>').join('');
+      '<div class="text-xs font-bold text-center">' + aiPageLabel(p, j, i) + (p.orientationConfirmed ? ' ✓' : ' · אשר כיוון') + '</div></div>').join('');
     return '<div class="border-2 border-slate-200 rounded-2xl p-3 mt-3"><div class="flex justify-between gap-2 items-center"><b>תעודה ' + (i + 1) + '</b>' +
       (aiScanDocuments.length > 1 ? '<button data-role="rc-photo-remove-doc" data-doc="' + i + '" class="text-xs font-bold text-rose-600">הסר תעודה</button>' : '') + '</div>' +
       (cached ? '<div class="text-sm font-bold text-emerald-700 mt-2">הפענוח שמור — אין צורך בסריקה נוספת</div>' : '') +
@@ -1522,7 +1522,7 @@ function yotvataPaperGapBannerHtml(gaps) {
   return '<div data-paper-gap-banner class="rounded-xl bg-amber-50 border border-amber-300 p-3 mb-3 text-sm font-bold text-amber-900">' +
     gaps.map(e => '<div class="font-black">' + htmlEscape(yotvataGapHeadline(e)) + '</div>').join('') +
     '<div class="mt-1">' + (read.every(Boolean) && new Set(read).size === 1 ? read[0] + ' ' : '') + 'כנראה מספר באחת השורות נקרא לא נכון.' +
-    (located.length ? ' ' + located.map(e => 'ההפרש בעמוד ' + e.gap.page + (gaps.length > 1 ? ' של תעודה ' + htmlEscape(e.label) : '')).join(', ') + '.' : '') + '</div>' +
+    (located.length ? ' ' + located.map(e => 'ההפרש ב' + aiPaperPlaceText(e.index, e.gap.page).text + (gaps.length > 1 ? ' של תעודה ' + htmlEscape(e.label) : '')).join(', ') + '.' : '') + '</div>' +
     '<div class="mt-1">בדוק מול הנייר את השורות המסומנות בבדיקת המחירים למטה, ותקן רק שורה שלא תואמת. אפשר להמשיך בספירה בינתיים.</div>' +
     '<button data-role="rc-photo-repair" class="btn-tap w-full bg-white border border-amber-300 rounded-xl py-2 mt-2">או צלם את התעודה מחדש</button>' +
     '<button data-role="rc-photo-manual" class="btn-tap w-full py-2 text-xs underline">או הקלד סכום ויחידות</button></div>';
@@ -14246,8 +14246,11 @@ function aiOrderSplitGroup(doc, page) {
   const rest = doc.pages.filter(item => !group.includes(item));
   doc.pages = rest.slice(0, first).concat(ordered, rest.slice(first));
 }
-function aiPageLabel(page, pageIndex) {
-  return page && page.split ? 'חלק ' + (page.split.index + 1) + ' מתוך ' + page.split.count : 'עמוד ' + (pageIndex + 1);
+// v423: עם docIndex — מספר העמוד בנייר (aiPaperPlace): צילום שאחרי תעודה ארוכה שחולקה הוא העמוד הבא, ולא "עמוד 3"
+function aiPageLabel(page, pageIndex, docIndex) {
+  if (page && page.split) return 'חלק ' + (page.split.index + 1) + ' מתוך ' + page.split.count;
+  const doc = Number.isInteger(docIndex) ? aiScanDocuments[docIndex] : null;
+  return 'עמוד ' + (doc && Array.isArray(doc.pages) && doc.pages.length ? aiPaperPlace(docIndex, pageIndex + 1, doc.pages.length).page : pageIndex + 1);
 }
 // v414: למה תעודה ארוכה לא חולקה — לתווית ולהנחיה במסך האישור, כדי שצילום מסך אחד יענה. שורות מרווחות
 // (pitch_ok) אינן "לא חולקה" — פשוט לא היה צורך.
@@ -14736,7 +14739,7 @@ function aiPaintOrientationReview() {
   if (img) img.src = location.page.dataUrl;
   const sourceRef = aiOrientationSession.sourceRow;
   const source = sourceRef && aiSourceRow(sourceRef.documentIndex, sourceRef.rowIndex);
-  if (label) label.textContent = source ? source.title + ' · ' + source.position : (location.credit ? 'תעודת זיכוי מהנהג' : 'תעודה ' + (location.docIndex + 1)) + ' · ' + (location.credit ? 'עמוד ' + (location.pageIndex + 1) : aiPageLabel(location.page, location.pageIndex)) + ((Number(location.page.rotation) || 0) ? ' · סיבוב ' + (Number(location.page.rotation) || 0) + '°' : '') + ' · ' + aiCropInfoText(location.page);
+  if (label) label.textContent = source ? source.title + ' · ' + source.position : (location.credit ? 'תעודת זיכוי מהנהג' : 'תעודה ' + (location.docIndex + 1)) + ' · ' + (location.credit ? 'עמוד ' + (location.pageIndex + 1) : aiPageLabel(location.page, location.pageIndex, location.docIndex)) + ((Number(location.page.rotation) || 0) ? ' · סיבוב ' + (Number(location.page.rotation) || 0) + '°' : '') + ' · ' + aiCropInfoText(location.page);
   aiUpdateOrientationControls();
   return true;
 }
@@ -15188,7 +15191,7 @@ async function aiRotateInvoicePage(docIndex, pageIndex) {
   if(!canEditDraft('receiving'))return;
   const doc = aiScanDocuments[docIndex], page = doc && doc.pages[pageIndex];
   if (!page || aiScanBusy) return;
-  aiScanBusy = true; aiScanProgressText = 'מסובב את עמוד ' + (pageIndex + 1) + '…'; aiScanError = ''; refreshScanHost();
+  aiScanBusy = true; aiScanProgressText = 'מסובב את עמוד ' + aiPaperPlace(docIndex, pageIndex + 1, doc.pages.length).page + '…'; aiScanError = ''; refreshScanHost();
   try {
     const baseDataUrl = page.baseDataUrl || page.dataUrl;
     const currentTurns = aiNormalizeQuarterTurns((Number(page.rotation) || 0) / 90);
@@ -16180,6 +16183,50 @@ function pricePickConfirm() {
   priceAuditPickToast(s.documentIndex, s.rowIndex);
   return true;
 }
+// ===== v423: המספור שמוצג לאדם הוא של עמודי הנייר (הצילומים), לא של התמונות שנשלחו לקריאה =====
+// מהשטח (3.12.2026, תעודה 407300217891): את התעודה הצרה צילמו בצילום אחד, והאפליקציה חילקה אותו לשני חלקים כדי שהאותיות
+// הקטנות ייקראו (v414). כל חלק נשלח לקריאה כ"עמוד", ולכן הכרטיס אמר "עמוד 1 מתוך 2". בעל העסק: "הוא מראה דף 1 מתוך 2 זה לא
+// מובן לי הרי יש דף אחד". מעכשיו חלקים של אותו צילום הם עמוד אחד ("עמוד 1 מתוך 1"), והשורות נספרות לאורך הצילום כולו. החלקים
+// עצמם — sourcePage שבשורה, אזור השורה, הצילום שמוצג ובדיקת הנייר — לא השתנו.
+// לכל תמונה שנשלחה לקריאה: הצילום שלה (sheet), והחלק שלה בו (part/parts; null — צילום שלם). בזמן הקליטה — מהצילומים
+// שבזיכרון (page.split); אחרי פתיחה מחדש — מנתוני הצילום שנשמרו (cropReasons, photoQuality.splitParts). בלי נתונים — כמו קודם.
+function aiPaperSheets(documentIndex) {
+  const input = aiScanDocuments[documentIndex];
+  const live = input && Array.isArray(input.pages) && input.pages.length ? input.pages : null;
+  const meta = !live && aiScanResponse && Array.isArray(aiScanResponse.perDocument) ? aiScanResponse.perDocument.find(d => d && d.docIndex === documentIndex) : null;
+  const images = live ? live.map(p => p && p.split && p.split.count > 1 && Number.isInteger(p.split.index) ? { part: p.split.index + 1, parts: p.split.count, group: p.split.group } : null)
+    : meta && Array.isArray(meta.photoQuality) && Array.isArray(meta.cropReasons) && meta.cropReasons.length === meta.photoQuality.length
+      ? meta.photoQuality.map((q, i) => meta.cropReasons[i] === 'split' && q && Number.isInteger(q.splitPart) && Number.isInteger(q.splitParts) && q.splitParts > 1 ? { part: q.splitPart, parts: q.splitParts, group: null } : null)
+      : [];
+  // חלק ממשיך את הצילום של החלק שלפניו רק כשהוא החלק הבא באותה קבוצה; כל השאר — צילום חדש
+  let sheet = 0;
+  const out = images.map((image, i) => {
+    const prev = i > 0 ? images[i - 1] : null;
+    if (!(image && prev && prev.group === image.group && prev.parts === image.parts && image.part === prev.part + 1)) sheet++;
+    return { sheet, part: image ? image.part : null, parts: image ? image.parts : null };
+  });
+  return { images: out, sheets: sheet };
+}
+// המקום בנייר של תמונה (sourcePage, מ-1): עמוד מתוך כמה, והחלק בצילום. כשאין נתונים שמתאימים למספר התמונות — מספור התמונות, כמו קודם.
+function aiPaperPlace(documentIndex, sourcePage, imageCount) {
+  const map = aiPaperSheets(documentIndex);
+  if (!Number.isInteger(sourcePage) || sourcePage < 1 || sourcePage > imageCount || map.images.length !== imageCount) return { page: sourcePage, pages: imageCount, part: null, parts: null };
+  const image = map.images[sourcePage - 1];
+  return { page: image.sheet, pages: map.sheets, part: image.part, parts: image.parts };
+}
+// כמה עמודים יש בנייר (כותרת התעודה במסך הצילום): צילום שחולק לחלקים הוא עמוד אחד
+function aiPaperPageCount(documentIndex) {
+  const input = aiScanDocuments[documentIndex], images = input ? ((input.pages || []).length || input.restoredPageCount || 0) : 0;
+  const map = aiPaperSheets(documentIndex);
+  return map.images.length === images ? map.sheets : images;
+}
+// "עמוד 1, בחלק התחתון של הצילום" — המקום של ההפרש בתעודה שלא מתאזנת (שם ההפרש נמדד לכל תמונה)
+function aiPaperPlaceText(documentIndex, sourcePage) {
+  const input = aiScanDocuments[documentIndex];
+  const p = aiPaperPlace(documentIndex, sourcePage, input ? ((input.pages || []).length || input.restoredPageCount || 0) : 0);
+  const part = !(p.parts > 1) ? '' : p.parts === 2 ? (p.part === 1 ? ', בחלק העליון של הצילום' : ', בחלק התחתון של הצילום') : ', בחלק ' + p.part + ' מתוך ' + p.parts + ' של הצילום';
+  return { text: 'עמוד ' + p.page + part, split: p.parts > 1 };
+}
 // Source labels always come from the saved paper, never the matched catalog
 // name. A scan ordinal is explicitly distinguished from a printed line number.
 function aiSourceRow(documentIndex, rowIndex) {
@@ -16192,7 +16239,13 @@ function aiSourceRow(documentIndex, rowIndex) {
   const input = aiScanDocuments[documentIndex];
   const pageCount = input && ((input.pages || []).length || input.restoredPageCount) || Number(paper.pageCount) || null;
   const page = Number.isInteger(row.sourcePage) && row.sourcePage > 0 && row.sourcePage <= pageCount ? row.sourcePage : null;
-  const pageRows = paper.rows.map((r, i) => ({ row: r, index: i })).filter(x => x.row.section !== 'returns' && x.row.sourcePage === page);
+  // v423: עמוד בנייר — חלקים של אותו צילום הם עמוד אחד, והשורות נספרות לאורך הצילום כולו (לפי סדר החלקים, ובכל חלק לפי סדר הפענוח)
+  const sheets = aiPaperSheets(documentIndex), known = sheets.images.length > 0 && sheets.images.length === pageCount;
+  const sheetOf = p => known && Number.isInteger(p) && p >= 1 && p <= pageCount ? sheets.images[p - 1].sheet : p;
+  const paperPage = page ? sheetOf(page) : null, paperPages = known ? sheets.sheets : pageCount;
+  const pageRows = paper.rows.map((r, i) => ({ row: r, index: i }))
+    .filter(x => x.row.section !== 'returns' && (page ? Number.isInteger(x.row.sourcePage) && x.row.sourcePage >= 1 && x.row.sourcePage <= pageCount && sheetOf(x.row.sourcePage) === paperPage : x.row.sourcePage === page))
+    .sort((a, b) => (page ? a.row.sourcePage - b.row.sourcePage : 0) || a.index - b.index);
   const ordinal = pageRows.findIndex(x => x.index === rowIndex) + 1;
   const line = Number.isInteger(row.lineNumber) && row.lineNumber > 0 ? row.lineNumber : null;
   const number = String(paper.docNumber || paper.invoiceNumber || '').trim();
@@ -16201,9 +16254,9 @@ function aiSourceRow(documentIndex, rowIndex) {
   const title = number ? 'תעודה מס׳ ' + number : amount != null ? 'תעודה בסך ₪' + fmtMoney(amount) + ' לפני מע״מ' : 'תעודה ' + (documentIndex + 1) + ' בקליטה';
   const details = [number && amount != null ? 'סכום לפני מע״מ: ₪' + fmtMoney(amount) : '',
     units != null ? units + ' יחידות בתעודה' : '', !number ? 'מספר התעודה לא נקרא' : '', 'תעודה ' + (documentIndex + 1) + ' בקליטה'].filter(Boolean).join(' · ');
-  const position = [page ? 'עמוד ' + page + ' מתוך ' + pageCount : 'העמוד לא זוהה',
+  const position = [page ? 'עמוד ' + paperPage + ' מתוך ' + paperPages : 'העמוד לא זוהה',
     line ? 'שורה מודפסת ' + line : ordinal ? 'שורת מוצר ' + ordinal + ' מתוך ' + pageRows.length + ' לפי סדר הפענוח' + (pageRows.length > 2 && ordinal === pageRows.length - 1 ? ' — לפני האחרונה' : '') : 'מיקום השורה לא זוהה'].join(' · ');
-  return { doc, paper, row, mapped, documentIndex, rowIndex, page, pageCount, title, details, position };
+  return { doc, paper, row, mapped, documentIndex, rowIndex, page, pageCount, paperPage, paperPages, title, details, position };
 }
 function aiSourceRowHtml(documentIndex, rowIndex, options) {
   const source = aiSourceRow(documentIndex, rowIndex);
@@ -16216,7 +16269,7 @@ function aiSourceRowHtml(documentIndex, rowIndex, options) {
     const region = aiNormalizeRowRegion(row.rowRegion);
     const marker = region ? '<span aria-hidden="true" class="absolute border-2 border-amber-500 bg-amber-300/20 pointer-events-none" style="left:' + region.x / 10 + '%;top:' + region.y / 10 + '%;width:' + region.width / 10 + '%;height:' + region.height / 10 + '%"></span>' : '';
     preview = '<details class="mt-2" data-source-photo' + attrs + '><summary class="cursor-pointer py-2 text-blue-700 font-black">הצג צילום של העמוד הזה</summary>' +
-      '<button data-role="ai-open-source-row"' + attrs + ' class="block w-full relative bg-white" dir="ltr"><img data-source-image alt="צילום ' + htmlEscape(source.title) + ' — עמוד ' + source.page + '" class="block w-full h-auto" decoding="async">' + marker + '</button>' +
+      '<button data-role="ai-open-source-row"' + attrs + ' class="block w-full relative bg-white" dir="ltr"><img data-source-image alt="צילום ' + htmlEscape(source.title) + ' — עמוד ' + source.paperPage + '" class="block w-full h-auto" decoding="async">' + marker + '</button>' +
       (region ? '<div class="text-xs text-slate-600 mt-1">המסגרת מסמנת מיקום משוער. ודא שהכמות והמחיר תואמים לשורה.</div>' : '') +
       '<button data-role="ai-open-source-row"' + attrs + ' class="btn-tap w-full py-2 mt-1 font-black text-blue-700">פתח צילום גדול</button></details>';
   }
@@ -16645,7 +16698,7 @@ function yotvataPaperGapCardHtml(entry) {
   const read = (yotvataGapReadSentence(g, true) + ' כנראה מספר באחת השורות נקרא לא נכון.').trim();
   const where = !g.page ? (g.rows.length ? 'בדוק מול הנייר את השורות שבהן הקריאות ראו מספרים שונים:'
       : 'הקריאות לא מראות באיזו שורה ההפרש. בדוק את השורות מול הנייר, או צלם את התעודה מחדש.')
-    : 'ההפרש בעמוד ' + g.page + ': קריאה אחרת של העמוד ' + (g.readPageSum !== g.pageSum
+    : 'ההפרש ב' + aiPaperPlaceText(entry.index, g.page).text + ': קריאה אחרת של ' + (aiPaperPlaceText(entry.index, g.page).split ? 'החלק הזה ' : 'העמוד ') + (g.readPageSum !== g.pageSum
       ? 'מסתכמת ל-' + yotvataGapMoney(g.readPageSum) + ' במקום ' + yotvataGapMoney(g.pageSum)
       : 'סופרת בו ' + g.readPageUnits + ' יחידות במקום ' + g.pageUnits) + '. בדוק מול הנייר את השורות האלה:';
   const sums = 'בסיכום המודפס ' + yotvataGapMoney(g.subtotal) + ' ו-' + g.units + ' יחידות. השורות שנקראו: ' + yotvataGapMoney(g.rowCents) + ' ו-' + g.rowUnits + ' יחידות.';
@@ -16913,7 +16966,7 @@ function receiptPriceAuditHtmlNow(report, { summary = false, quiet = false } = {
   const gaps = receiptPaperScanState === 'failed' ? (yotvataPaperGaps() || []) : [];
   const tasks = gaps.length ? pending.filter(r => !r.waitingForPaper) : pending;
   const waiting = pending.length - tasks.length;
-  const gapTitle = gaps.map(e => 'תעודה ' + htmlEscape(e.label) + ' לא מתאזנת' + (e.gap.page ? ' · ההפרש בעמוד ' + e.gap.page : '')).join(' · ');
+  const gapTitle = gaps.map(e => 'תעודה ' + htmlEscape(e.label) + ' לא מתאזנת' + (e.gap.page ? ' · ההפרש ב' + aiPaperPlaceText(e.index, e.gap.page).text : '')).join(' · ');
   const title = gaps.length ? gapTitle + (tasks.length ? ' · ' + priceAuditPendingTitle(tasks, true, paperPromos) : '') :
     pending.length ? priceAuditPendingTitle(pending, false, paperPromos) : // v398: מה לעשות, לא רק כמה
     documentReviews.length ? 'צריך לאשר את סיכום התעודה' :
@@ -20699,8 +20752,8 @@ function aiInvoiceCaptureHtml(priceReport) {
   }
   const docCards = aiScanDocuments.map((doc, i) => {
     const noteText = 'סכום צפוי: ₪' + fmtMoney(doc.amount || 0) + (doc.units != null ? ' · ' + doc.units + ' יחידות' : '');
-    const pages = doc.pages.map((p, pi) => '<div class="relative w-28 h-28 shrink-0 rounded-lg overflow-hidden border-2 ' + (p.orientationConfirmed ? 'border-emerald-400' : 'border-amber-400') + ' bg-white"><button data-role="ai-review-page" data-doc="' + i + '" data-page="' + pi + '" class="absolute inset-0 w-full h-full"><img src="' + p.dataUrl + '" class="w-full h-full object-contain" alt="פתח בדיקת כיוון"></button><button data-role="ai-remove-page" data-doc="' + i + '" data-page="' + pi + '" aria-label="מחק עמוד" class="absolute top-1 left-1 w-7 h-7 rounded-full bg-rose-600 text-white text-xs shadow z-10"><i class="fa-solid fa-xmark"></i></button><button data-role="ai-review-page" data-doc="' + i + '" data-page="' + pi + '" aria-label="פתח תמונה גדולה וסובב" class="absolute top-1 right-1 w-7 h-7 rounded-full bg-blue-600 text-white text-xs shadow z-10"><i class="fa-solid fa-expand"></i></button><div class="absolute bottom-0 inset-x-0 ' + (p.orientationConfirmed ? 'bg-emerald-700/90' : 'bg-amber-600/95') + ' text-white text-[9px] font-black text-center py-1 pointer-events-none">' + (p.orientationConfirmed ? '✓ הכיוון אושר' : 'דרוש אישור') + ' · עמוד ' + (pi + 1) + ((Number(p.rotation) || 0) ? ' · ' + (Number(p.rotation) || 0) + '°' : '') + (p.cropped ? ' · נחתך' : '') + '</div></div>').join('');
-    return '<div class="rounded-2xl border-2 border-slate-200 p-3 mb-3"><div class="flex items-center justify-between gap-2"><div><div class="font-black text-slate-800">תעודה ' + (i + 1) + '</div><div class="text-[11px] font-bold text-slate-500">' + noteText + '</div></div><span class="text-xs font-black ' + ((doc.pages.length || yotvataCachedDoc(doc)) ? 'text-emerald-700' : 'text-rose-600') + '">' + (doc.pages.length || doc.restoredPageCount || 0) + ' עמודים</span></div>' +
+    const pages = doc.pages.map((p, pi) => '<div class="relative w-28 h-28 shrink-0 rounded-lg overflow-hidden border-2 ' + (p.orientationConfirmed ? 'border-emerald-400' : 'border-amber-400') + ' bg-white"><button data-role="ai-review-page" data-doc="' + i + '" data-page="' + pi + '" class="absolute inset-0 w-full h-full"><img src="' + p.dataUrl + '" class="w-full h-full object-contain" alt="פתח בדיקת כיוון"></button><button data-role="ai-remove-page" data-doc="' + i + '" data-page="' + pi + '" aria-label="מחק עמוד" class="absolute top-1 left-1 w-7 h-7 rounded-full bg-rose-600 text-white text-xs shadow z-10"><i class="fa-solid fa-xmark"></i></button><button data-role="ai-review-page" data-doc="' + i + '" data-page="' + pi + '" aria-label="פתח תמונה גדולה וסובב" class="absolute top-1 right-1 w-7 h-7 rounded-full bg-blue-600 text-white text-xs shadow z-10"><i class="fa-solid fa-expand"></i></button><div class="absolute bottom-0 inset-x-0 ' + (p.orientationConfirmed ? 'bg-emerald-700/90' : 'bg-amber-600/95') + ' text-white text-[9px] font-black text-center py-1 pointer-events-none">' + (p.orientationConfirmed ? '✓ הכיוון אושר' : 'דרוש אישור') + ' · ' + aiPageLabel(p, pi, i) + ((Number(p.rotation) || 0) ? ' · ' + (Number(p.rotation) || 0) + '°' : '') + (p.cropped ? ' · נחתך' : '') + '</div></div>').join('');
+    return '<div class="rounded-2xl border-2 border-slate-200 p-3 mb-3"><div class="flex items-center justify-between gap-2"><div><div class="font-black text-slate-800">תעודה ' + (i + 1) + '</div><div class="text-[11px] font-bold text-slate-500">' + noteText + '</div></div><span class="text-xs font-black ' + ((doc.pages.length || yotvataCachedDoc(doc)) ? 'text-emerald-700' : 'text-rose-600') + '">' + (n => n === 1 ? 'עמוד אחד' : n + ' עמודים')(aiPaperPageCount(i)) + '</span></div>' +
       (pages ? '<div class="flex gap-2 overflow-x-auto py-3">' + pages + '</div>' : yotvataCachedDoc(doc) ? '<div class="text-sm font-bold text-emerald-700 my-3">הפענוח שמור — אין צורך לצלם את התעודה הזו שוב</div>' : '<div class="rounded-xl bg-amber-50 border border-amber-200 p-2 text-xs font-bold text-amber-800 my-3">צלם את כל דפי התעודה. צילום אחד ברור לכל דף.</div>') +
       '<input id="aiDocCam_' + i + '" data-role="ai-file" data-doc="' + i + '" type="file" accept="image/*" capture="environment" class="hidden">' +
       '<input id="aiDocFile_' + i + '" data-role="ai-file" data-doc="' + i + '" type="file" accept="image/*" multiple class="hidden">' +

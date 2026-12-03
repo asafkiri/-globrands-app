@@ -12,7 +12,7 @@ function source(name) {
   return html.slice(m.index, end);
 }
 const names = ['aiCompressInvoiceImage', 'aiInvoiceOutputScale', 'aiRenderInvoiceRegion', 'aiRenderSplitPages', 'aiPlanLongReceiptSplit', 'aiBandDarkMap', 'aiRowTilt', 'aiProfileWhitestLine', 'aiFindSplitLine',
-  'aiSplitSkipText', 'aiSplitSiblings', 'aiSplitGroupPages', 'aiOrderSplitGroup', 'aiPageLabel', 'aiDetectPaperRegion', 'aiMeasurePageQuality', 'aiQualityAdvice', 'aiDrawCropMap', 'aiCropInitFrame', 'aiCropResetOverlay', 'aiCropDraw',
+  'aiSplitSkipText', 'aiSplitSiblings', 'aiSplitGroupPages', 'aiOrderSplitGroup', 'aiPageLabel', 'aiPaperSheets', 'aiPaperPlace', 'aiDetectPaperRegion', 'aiMeasurePageQuality', 'aiQualityAdvice', 'aiDrawCropMap', 'aiCropInitFrame', 'aiCropResetOverlay', 'aiCropDraw',
   'aiCropSyncCanvasBox', 'aiCropContainRect', 'aiCropFit', 'aiCropHitTest', 'aiCropPointerPosition',
   'aiCropPointerDown', 'aiCropPointerMove', 'aiCropPointerUp', 'aiApplyCropIfMoved',
   'aiReprocessFromSource', 'aiUnrotateRect', 'aiNormalizeQuarterTurns', 'aiRenderInvoiceRotation',
