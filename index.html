@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>הזמנות יטבתה - v421 שמירה שלא אושרה אינה נועלת את הקליטה</title>
+    <title>הזמנות יטבתה - v422 מספור העמודים בנייר אינו עמוד חסר</title>
 
     <!-- PWA: התקנה כאפליקציה במסך מלא (אנדרואיד + אייפון) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -127,7 +127,7 @@
     <!-- תוכן ראשי -->
     <div id="draftHandoffBanner" class="max-w-3xl mx-auto px-4" aria-live="polite"></div>
     <main id="app" class="max-w-3xl mx-auto p-4"></main>
-    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v421 שמירה שלא אושרה אינה נועלת את הקליטה</div>
+    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v422 מספור העמודים בנייר אינו עמוד חסר</div>
 
     <!-- כפתור סיום הזמנה (צף) -->
     <div id="cartWrap" class="fixed bottom-6 inset-x-0 flex justify-center pointer-events-none px-4 z-20">
@@ -698,7 +698,7 @@ const draftHandoffs = {}, handoffFinalizing = {}, handoffFinishPlans = {};
 let handoffApplying = false, handoffUserEdit = false, receiptFinalizing = false;
 let localReceivingFinalizer = null, receiptLocalEpoch = 0, qtyReceiptEpoch = null, scanReceiptEpoch = null, scannerEpoch = 0;
 let orderDraftId = null, orderDraftNote = '';
-const APP_VERSION = '421'; // שמירה שלא אושרה אינה נועלת את הקליטה בלי הסבר — "אשר וקלוט" בודק ומנסה שוב בעצמו, וגם אחרי סגירה ופתיחה של האפליקציה; והשמירה אינה מחכה למנתח (כמו תנובה 166, ברמן 176)
+const APP_VERSION = '422'; // מספור העמודים שמודפס על הנייר ("דף 1 מתוך 3") אינו עמוד חסר, כשהסיכום ומונה השורות המודפסים מוכיחים שכל השורות נקראו
 // v398: תווית הגרסה ביומן הפעולות ובקובץ הגיבוי (עד כאן מחרוזת קבועה שנשארה 'v396_second_strong_read')
 const APP_VERSION_LABEL = 'v' + APP_VERSION + '_line_clear';
 let receiptAnalysisCache = null, receiptAnalysisPending = null;
@@ -16274,10 +16274,34 @@ function priceAuditIncompleteDocumentWarning(value) {
     return /\b(?:partial|incomplete)\s+(?:documents?|invoices?|receipts?|pages?|scans?|ocr|extraction|reading)\b|\b(?:documents?|invoices?|receipts?|pages?|scans?|ocr|extraction|reading)\s+(?:(?:is|are|was|were|appears?|remains?|seems?|only)\s+)*(?:partial(?:ly)?|incomplete)\b/i.test(text);
   });
 }
+// v422: מספור העמודים שמודפס על הנייר אינו עמוד חסר. מהשטח (3.12.2026, גיבוי החנות): שתי תעודות צולמו, "התחל בדיקה שורה-שורה",
+// ומוצר אחד נסרק בזמן הקריאה. תעודת המשלוח 9074060632 צולמה בשני עמודים; בתחתיתם מודפס "דף 1 מתוך 3" ו"דף 2 מתוך 3", והסיכום
+// (₪1,034.42 · 260 יח׳ · 16 שורות) נסגר בדיוק מול השורות שנקראו. הקריאה הוסיפה: "...אך סופקו רק שתי תמונות; ייתכן שחסר עמוד
+// מודפס שלישי" — ו"חסר עמוד" (priceAuditIncompleteDocumentWarning) הפך את הקליטה כולה לחלקית: כל 22 השורות, גם של התעודה השנייה
+// שנקראה מושלם, נעשו "הפענוח חלקי או חסר עמוד/מסמך" בלי כפתור אישור, והשער (v419) עצר: "צריך רק לאשר 22 שורות". בעל העסק: "למה
+// זה לא קרה את התעודה וזה מראה לי החלטה על 22 מוצרים?". אותו מספור (1–2 מתוך 3, 1–2 מתוך 4, 3 מתוך 4) מודפס בעוד חמש תעודות
+// משלוח שבגיבוי, והקריאה ציינה אותו גם שם — כולן נסגרו בדיוק ונקלטו, רק כי שם הניסוח לא כלל "חסר עמוד".
+// הכלל: אזהרה שמבססת עמוד חסר על המספור המודפס ("N מתוך M" / "N of M", כש-M גדול ממספר הצילומים) אינה חוסמת כשהנייר מוכיח בעצמו
+// שכל השורות נקראו: בדיקת הנייר עוברת (מספר הצילומים; כמות, סכום ועמוד לכל שורה; סכום הנטו באגורה; סך היחידות), ומונה השורות
+// מודפס ושווה למספר השורות. עמוד מודפס שאין בו שורות מוצר אינו משנה דבר בקליטה. אזהרת עמוד חסר שאינה נשענת על המספור ("Missing
+// page 2", "חסר עמוד בתעודה"), דגל partial/incomplete, ונייר שאינו נסגר או שאין בו מונה שורות מודפס — חוסמים כמו עד היום.
+function yotvataPrintedPageTotals(value) {
+  return Array.from(String(value || '').matchAll(/\d+\s*(?:[-–־]\s*\d+\s*)?(?:מתוך|of)\s*(\d+)/gi), m => Number(m[1]));
+}
+function yotvataPaperProvesRows(raw, pages) {
+  return PRICE_AUDIT_SUPPLIER === 'yotvata' && !!raw && Array.isArray(raw.rows) && Number.isInteger(raw.printedLines)
+    && raw.printedLines === raw.rows.length && yotvataPaperCheck(raw, pages).ok;
+}
+function yotvataPageNumberingClosed(value, raw, pages) {
+  return yotvataPrintedPageTotals(value).some(n => n > pages) && yotvataPaperProvesRows(raw, pages);
+}
+function priceAuditInputPages(input) {
+  return input ? ((input.pages || []).length || input.restoredPageCount || input.savedPageCount || 0) : 0;
+}
 function priceAuditDocumentComplete(doc, raw, input) {
-  const rows = raw && raw.rows || [], pages = input && ((input.pages || []).length || input.restoredPageCount || input.savedPageCount);
+  const rows = raw && raw.rows || [], pages = priceAuditInputPages(input);
   if (!raw || !rows.length || !pages || raw.pageCount !== pages || rows.some(r => !Number.isInteger(r.sourcePage) || r.sourcePage < 1 || r.sourcePage > pages || !(priceAuditNumber(r.quantity) > 0))) return false;
-  if (raw.partial || raw.incomplete || (raw.warnings || []).some(priceAuditIncompleteDocumentWarning)) return false;
+  if (raw.partial || raw.incomplete || (raw.warnings || []).some(w => priceAuditIncompleteDocumentWarning(w) && !yotvataPageNumberingClosed(w, raw, pages))) return false; // v422
   if (PRICE_AUDIT_SUPPLIER === 'tnuva') return tnuvaPaperCheck(raw, pages).receivable;
   if (PRICE_AUDIT_SUPPLIER === 'yotvata') return yotvataPaperCheck(raw, pages).ok;
   // Berman's money anchor uses catalog-derived amounts, so it is NOT evidence
@@ -16327,7 +16351,11 @@ function receiptPriceAuditNow() {
   if (aiScanBusy || receiptPaperScanState === 'running') { out.state = 'running'; return out; }
   if (receiptPriceSaveFailed || (typeof receiptStorageWarning !== 'undefined' && receiptStorageWarning)) { out.state = 'unsaved'; return out; }
   const sources = docs.map(priceAuditSource);
-  const hasMissingWarning = (aiScanResponse.scan.warnings || []).some(priceAuditIncompleteDocumentWarning);
+  // v422: אזהרה כללית של הסריקה אינה משויכת לתעודה — מספור מודפס בה אינו חוסם רק כשכל תעודה בקליטה מוכיחה את שורותיה
+  const pagesOf = d => priceAuditInputPages(aiScanDocuments[d.noteIndex]);
+  const hasMissingWarning = (aiScanResponse.scan.warnings || []).some(w => priceAuditIncompleteDocumentWarning(w)
+    && !(docs.length === aiScanDocuments.length && docs.every((d, i) => yotvataPaperProvesRows(sources[i], pagesOf(d)))
+      && docs.some((d, i) => yotvataPageNumberingClosed(w, sources[i], pagesOf(d)))));
   const allComplete = !hasMissingWarning && docs.length === aiScanDocuments.length && docs.every((d, i) => priceAuditDocumentComplete(d, sources[i], aiScanDocuments[d.noteIndex]));
   out.state = 'ready'; out.complete = allComplete;
   docs.forEach((doc, di) => {
