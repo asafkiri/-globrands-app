@@ -23,7 +23,7 @@ function constant(name) {
   return Number(m[1]);
 }
 const names = ['aiCompressInvoiceImage', 'aiRenderInvoiceRegion', 'aiRenderSplitPages', 'aiPlanLongReceiptSplit', 'aiBandDarkMap', 'aiRowTilt', 'aiProfileWhitestLine', 'aiFindSplitLine', 'aiSplitSkipText', 'aiSplitSiblings',
-  'aiSplitGroupPages', 'aiOrderSplitGroup', 'aiPageLabel', 'aiDetectPaperRegion', 'aiMeasurePageQuality', 'aiQualityAdvice', 'aiDrawCropMap',
+  'aiSplitGroupPages', 'aiOrderSplitGroup', 'aiPageLabel', 'aiPaperSheets', 'aiPaperPlace', 'aiDetectPaperRegion', 'aiMeasurePageQuality', 'aiQualityAdvice', 'aiDrawCropMap',
   'aiCropInitFrame', 'aiCropResetOverlay', 'aiCropDraw', 'aiCropSyncCanvasBox', 'aiCropContainRect', 'aiCropFit', 'aiNormalizeQuarterTurns',
   'aiRenderInvoiceRotation', 'aiSetOrientationBusy', 'aiUpdateOrientationControls', 'aiRestoreOriginalImage', 'aiCropInfoText',
   'aiPaintOrientationReview', 'aiOrientationLocation', 'aiOpenOrientationReview', 'aiCloseOrientationReview', 'aiRotateOrientationReview',

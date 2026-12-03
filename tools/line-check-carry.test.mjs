@@ -181,10 +181,10 @@ test('4. שוויון: בדיקה שהתחילה מסריקה ובדיקה שס�
   for (const k of ['noteParts', 'count', 'status', 'noDoc', 'vatPct', 'totalExVat']) assert.deepEqual(savedA[k], savedB[k], k);
 });
 
-test('5. הגרסה עלתה ל-422, כולל ה-service worker', () => {
+test('5. הגרסה עלתה ל-423, כולל ה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '422'/); // גרסה 422: מספור העמודים בנייר אינו עמוד חסר
+  assert.match(html, /const APP_VERSION = '423'/); // גרסה 423: ברקוד חדש שכל הקריאות קראו הוא מוצר חדש
   assert.match(html, /APP_VERSION_LABEL = 'v' \+ APP_VERSION \+ '_line_clear'/);
-  assert.match(html, /<title>הזמנות יטבתה - v422 /); assert.match(html, /id="verBadge"[^>]*>v422 /);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v422/);
+  assert.match(html, /<title>הזמנות יטבתה - v423 /); assert.match(html, /id="verBadge"[^>]*>v423 /);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v423/);
 });

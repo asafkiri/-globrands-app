@@ -31,8 +31,8 @@ test('the quantity window and the product card carry the crate controls, and the
   assert.match(html, /title="יח׳ בארגז — מפעיל את כפתור ״\+ ארגז״ בקליטה"/);
   assert.match(html, /עמודת 📦: יח׳ בארגז — מפעיל את כפתור ״\+ ארגז״ בקליטה\. אכיפת ״רק ארגזים שלמים״ לבלש מסומנת בכרטיס המוצר/);
   assert.doesNotMatch(html, /מלא <b>רק<\/b> למוצרים שמגיעים אך ורק בארגזים שלמים/);
-  assert.match(html, /const APP_VERSION = '422'/); // גרסה 422: מספור העמודים בנייר אינו עמוד חסר
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v422/); // גרסה 422
+  assert.match(html, /const APP_VERSION = '423'/); // גרסה 423: ברקוד חדש שכל הקריאות קראו הוא מוצר חדש
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v423/); // גרסה 423
 });
 
 test('"+ ארגז" shows only for a product with a crate size, replaces the untouched 1 and then adds whole crates', () => {
