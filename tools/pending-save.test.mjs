@@ -368,10 +368,10 @@ test('10. סגירה ופתיחה של האפליקציה עם ניסיון תל
   assert.ok(d.toasts.includes('התעודה נשמרה ✓'), d.toasts.join(' | '));
 });
 
-test('11. הגרסה עלתה ל-422, כולל הכותרת וה-service worker', () => {
+test('11. הגרסה עלתה ל-423, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '422'/);
-  assert.match(html, /<title>הזמנות יטבתה - v422 מספור העמודים בנייר אינו עמוד חסר<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v422 מספור העמודים בנייר אינו עמוד חסר</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v422/);
+  assert.match(html, /const APP_VERSION = '423'/);
+  assert.match(html, /<title>הזמנות יטבתה - v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v423/);
 });

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>הזמנות יטבתה - v422 מספור העמודים בנייר אינו עמוד חסר</title>
+    <title>הזמנות יטבתה - v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</title>
 
     <!-- PWA: התקנה כאפליקציה במסך מלא (אנדרואיד + אייפון) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -127,7 +127,7 @@
     <!-- תוכן ראשי -->
     <div id="draftHandoffBanner" class="max-w-3xl mx-auto px-4" aria-live="polite"></div>
     <main id="app" class="max-w-3xl mx-auto p-4"></main>
-    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v422 מספור העמודים בנייר אינו עמוד חסר</div>
+    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</div>
 
     <!-- כפתור סיום הזמנה (צף) -->
     <div id="cartWrap" class="fixed bottom-6 inset-x-0 flex justify-center pointer-events-none px-4 z-20">
@@ -698,7 +698,7 @@ const draftHandoffs = {}, handoffFinalizing = {}, handoffFinishPlans = {};
 let handoffApplying = false, handoffUserEdit = false, receiptFinalizing = false;
 let localReceivingFinalizer = null, receiptLocalEpoch = 0, qtyReceiptEpoch = null, scanReceiptEpoch = null, scannerEpoch = 0;
 let orderDraftId = null, orderDraftNote = '';
-const APP_VERSION = '422'; // מספור העמודים שמודפס על הנייר ("דף 1 מתוך 3") אינו עמוד חסר, כשהסיכום ומונה השורות המודפסים מוכיחים שכל השורות נקראו
+const APP_VERSION = '423'; // ברקוד שכל הקריאות קראו בשורה ואינו במאגר הוא מוצר חדש: הכרטיס מציג את הברקוד ומציע להוסיף אותו או לבחור מוצר קיים, ולא שואל "זה המוצר?" על ניחוש לפי שם
 // v398: תווית הגרסה ביומן הפעולות ובקובץ הגיבוי (עד כאן מחרוזת קבועה שנשארה 'v396_second_strong_read')
 const APP_VERSION_LABEL = 'v' + APP_VERSION + '_line_clear';
 let receiptAnalysisCache = null, receiptAnalysisPending = null;
@@ -9482,7 +9482,11 @@ function receiptPaperGateHtml(gate) {
   const docs = aiScanResponse.scan.documents || [], next = receiptQuantityIntent, n = gate.rows.length;
   const paperRows = docs.reduce((a, d) => a + (Array.isArray(d.rows) ? d.rows.filter(r => r && Number(r.quantity) > 0 && !/פ.?קדון/.test(String(r.description || ''))).length : 0), 0);
   const scannedUnits = receiptList.reduce((a, l) => a + (Number(l && l.qty) || 0), 0);
-  const where = n === 1 ? 'בשורה הזאת האפליקציה לא הייתה בטוחה במה שכתוב בתעודה. היא כאן למטה: בוחרים את המוצר, או מאשרים שהמספרים נכונים. '
+  // v423: כשכל מה שנשאר הוא מוצר חדש (ברקוד שנקרא ואין מוצר כזה במאגר) — אומרים את זה, ולא "לא הייתה בטוחה במה שכתוב בתעודה"
+  const allNew = n > 0 && gate.rows.every(r => r && r.newProduct);
+  const where = allNew ? (n === 1 ? 'בשורה הזאת יש מוצר שעוד לא קיים במאגר. הוא כאן למטה: מוסיפים אותו פעם אחת, והשורה תשויך אליו לבד. '
+      : 'בשורות האלה יש מוצרים שעוד לא קיימים במאגר. הם כאן למטה, אחד אחד: מוסיפים כל מוצר פעם אחת, והשורה תשויך אליו לבד. ')
+    : n === 1 ? 'בשורה הזאת האפליקציה לא הייתה בטוחה במה שכתוב בתעודה. היא כאן למטה: בוחרים את המוצר, או מאשרים שהמספרים נכונים. '
     : n ? 'בשורות האלה האפליקציה לא הייתה בטוחה במה שכתוב בתעודה. הן כאן למטה, אחת אחת: בוחרים את המוצר, או מאשרים שהמספרים נכונים. '
     : 'הוא כאן למטה: בודקים אותו מול הנייר ומאשרים. ';
   return '<div data-paper-gate role="status" class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 mb-3">' +
@@ -15867,7 +15871,8 @@ function priceAuditNewProduct(row) {
   const resolution = row ? aiResolveInvoiceBarcode(row) : null;
   const suggestion = resolution && !resolution.product && resolution.suggestion;
   if (!suggestion || suggestion.unknownProduct !== true || !aiIsValidEan13(suggestion.barcode)) return null;
-  return { barcode: suggestion.barcode, name: String(suggestion.productName || '').trim(), quantity: suggestion.quantity, unitPrice: suggestion.safeUnitPrice };
+  return { barcode: suggestion.barcode, name: String(suggestion.productName || '').trim(), quantity: suggestion.quantity, unitPrice: suggestion.safeUnitPrice,
+    ...(suggestion.agreedReads === true ? { agreedReads: true, nameAgreed: suggestion.nameAgreed === true } : {}) }; // v423
 }
 function priceAuditIdentityCandidate(row) {
   if (!row || row.barcodeMatchMethod === 'user_confirmed') return null;
@@ -15993,9 +15998,9 @@ function priceAuditIdentityGuessesHtml(source) {
       '<span class="shrink-0 rounded-lg bg-blue-600 text-white px-3 py-2 text-sm font-black">זה המוצר</span></button>').join('') +
     (guesses.more ? '<div class="text-xs text-slate-500 mt-1.5">יש עוד ' + guesses.more + ' מוצרים שמתאימים — חפש במאגר.</div>' : '') + '</div>';
 }
-function priceAuditPickSearchButton(documentIndex, rowIndex, other) {
+function priceAuditPickSearchButton(documentIndex, rowIndex, other, label) {
   return '<button data-role="price-pick-search" data-doc="' + documentIndex + '" data-row="' + rowIndex + '" class="btn-tap w-full min-h-[48px] rounded-xl border-2 border-blue-300 bg-white text-blue-800 font-black text-sm py-3 mt-3"><i class="fa-solid fa-magnifying-glass ml-1" aria-hidden="true"></i>' +
-    (other ? 'זה מוצר אחר — בחר מהמאגר' : 'בחר מוצר מהמאגר') + '</button>';
+    htmlEscape(label || (other ? 'זה מוצר אחר — בחר מהמאגר' : 'בחר מוצר מהמאגר')) + '</button>';
 }
 // המוצר שהעובד בחר מהמאגר (מההצעות או בחיפוש) משויך לשורה. הקריאות של הסריקה נשמרות כמו שהן (…FromObserved), ומה שהיה בשורה לפני
 // הבחירה נשמר (barcodeUserPickedFrom) כדי ש"בטל את הבחירה" יחזיר אותה בדיוק.
@@ -16233,6 +16238,16 @@ function aiManualPaperBarcodeButton(documentIndex, rowIndex, label) {
 // אומר שזה מוצר חדש ומציע להוסיף אותו: חלון "מוצר חדש" עם הברקוד (נעול), השם והמחיר מהתעודה, והשורה משויכת לבד.
 function priceAuditNewProductHtml(r) {
   const p = r.newProduct;
+  // v423: כל הקריאות קראו את הברקוד הזה (ולא בהכרח את השם): הברקוד הוא מה שבודקים מול הנייר, ואפשר גם לבחור מוצר שכבר במאגר
+  if (p.agreedReads) return '<div class="font-black text-base text-violet-900"><i class="fa-solid fa-circle-plus ml-1"></i>מוצר חדש — עוד לא קיים במאגר</div>' +
+    (p.nameAgreed ? '<div class="font-black text-lg mt-2">' + htmlEscape(p.name) + '</div>' : '') +
+    '<div class="text-xs text-slate-600 mt-2">ברקוד בשורה</div><div class="font-black text-xl text-slate-900" dir="ltr">' + htmlEscape(p.barcode) + '</div>' +
+    '<p class="mt-2">כל הקריאות קראו בשורה את הברקוד הזה, ואין במאגר מוצר איתו. בדוק שזה הברקוד שמודפס בנייר, והוסף את המוצר פעם אחת — השורה תשויך אליו לבד.</p>' +
+    (p.nameAgreed ? '' : '<p class="mt-1">את השם הקריאות לא קראו בבירור — כתוב בחלון את השם שעל המוצר.</p>') +
+    aiSourceRowHtml(r.documentIndex, r.rowIndex, { uncertain: !p.nameAgreed }) +
+    '<button data-role="ai-add-unknown-product" data-doc="' + r.documentIndex + '" data-row="' + r.rowIndex + '" class="btn-tap w-full rounded-xl bg-violet-600 text-white py-3 mt-3 font-black"><i class="fa-solid fa-plus ml-1"></i>הוסף את המוצר למאגר</button>' +
+    priceAuditPickSearchButton(r.documentIndex, r.rowIndex, false, 'המוצר כבר במאגר — בחר אותו') +
+    aiManualPaperBarcodeButton(r.documentIndex, r.rowIndex, 'בנייר מודפס ברקוד אחר — הקלד אותו');
   return '<div class="font-black text-base text-violet-900"><i class="fa-solid fa-circle-plus ml-1"></i>מוצר חדש — עוד לא קיים במאגר</div>' +
     '<div class="font-black text-lg mt-2">' + htmlEscape(p.name || r.name) + '</div><div class="text-xs text-slate-600" dir="ltr">' + htmlEscape(p.barcode) + '</div>' +
     '<p class="mt-2">הברקוד נקרא בבירור מהשורה, אבל אין במאגר מוצר עם הברקוד הזה. הוסף אותו פעם אחת — השם והמחיר ממולאים מהתעודה ואפשר לתקן — והשורה תשויך אליו לבד.</p>' +
@@ -17546,6 +17561,50 @@ function aiVerifiedUnknownProductData(row, options) {
   if (!(safeUnitPrice > 0)) return { ok: false, error: 'לא נקרא מחיר יחידה רגיל ובטוח למוצר החדש' };
   return { ok: true, barcode: observed, name, quantity, safeUnitPrice, lineTotal: r2(lineTotal), confidence };
 }
+// ===== v423: כל הקריאות קראו אותו ברקוד, והוא אינו במאגר — זה מוצר חדש, לא "זה המוצר?" על ניחוש לפי שם =====
+// מהשטח (3.12.2026, תעודה 407300217891, שורה 3): בנייר "גמדים פאוץ בטע…" עם 7290110576660, 12 × ₪3.90. שלוש הקריאות קראו את אותו
+// ברקוד מלא ותקין, והוא אינו במאגר. את השם כל אחת קראה אחרת ("מעדן פאוץ ונ", "מעדן פרו פיסטוק בטעם", "מעדן פסק זמן"), ואחת מהן
+// צירפה לשם שקראה רמז למוצר מהמאגר: "דנונה פרו 20 גרם ללא סוכר בטעם פיסטוק" (7290110558314, ₪4.40). השירות סימן את השורה
+// suggested_name_multiple, ומרשימת המועמדים (aiModelIdentityCandidates) נשאר רק הרמז, כי הברקוד שכל הקריאות קראו אינו במאגר ולכן
+// נפל ממנה. הכרטיס שאל "זה המוצר שמופיע בשורה? דנונה פרו … פיסטוק", בלי הברקוד שבנייר, והדרך להוסיף מוצר חדש (404) לא נפתחה.
+// בעל העסק, עם הנייר והטלפון זה ליד זה: "לא מבין מה הוא אומר לי בכלל זה לא הגיוני".
+// הכלל: כשכל הקריאות שמכריעות זהות (AI_SCAN_IDENTITY_READS, לפחות שתיים) קראו ברקוד מלא, וכולן אותו ברקוד EAN-13 תקין — שהוא גם
+// הברקוד של השורה — והוא אינו במאגר, השורה היא מוצר חדש. רמז שם של קריאה אחת אינו מוצע כ"זה המוצר", וגם ההכרעה האוטומטית לפי
+// מחיר ושם (aiModelPriceResolution) אינה בוחרת בשקט מוצר אחר מהמאגר: הספרות שנקראו גוברות על השם, כמו ב-419. הכרטיס של 404, עם
+// הברקוד בגדול, "הוסף את המוצר למאגר" (הברקוד נעול), "המוצר כבר במאגר — בחר אותו" והקלדת ברקוד אחר. כשהקריאות לא הסכימו על השם,
+// הוא אינו ממולא: כותבים את השם שעל המוצר.
+function aiAgreedUnknownProductData(row) {
+  const proof = row && row.modelVerification;
+  if (!row || String(row.barcodeMatchMethod || '') === 'user_confirmed' || !proof || proof.version !== 1) return { ok: false };
+  const barcode = normalizeBarcode(row.barcodeObserved || '');
+  if (String(row.barcodeReadType || '') !== 'full' || !aiIsValidEan13(barcode) || row.barcodeRetryConflict === true) return { ok: false };
+  if ([row.barcodeInitialObserved, row.barcodeRetryObserved].some(v => v != null && v !== '' && normalizeBarcode(v) !== barcode)) return { ok: false };
+  const resolvedBarcode = normalizeBarcode(row.barcode == null ? '' : row.barcode); // כמו ב-404: ברקוד שנפתר לספרות אחרות — לא כאן
+  if (resolvedBarcode && resolvedBarcode !== barcode) return { ok: false };
+  const reads = (Array.isArray(proof.readings) ? proof.readings : []).filter(r => r && r.values && AI_SCAN_IDENTITY_READS.includes(r.read));
+  if (reads.length < 2 || new Set(reads.map(r => r.read)).size !== reads.length
+      || !reads.every(r => String(r.values.barcodeReadType || '') === 'full' && normalizeBarcode(r.values.barcode || '') === barcode)) return { ok: false };
+  if (aiCatalogBarcodeMatches(barcode, false).length) return { ok: false };
+  const qtyRaw = row.quantity == null || row.quantity === '' ? NaN : Number(row.quantity);
+  const quantity = Number.isFinite(qtyRaw) && qtyRaw > 0 && Math.abs(qtyRaw - Math.round(qtyRaw)) < 0.001 ? Math.round(qtyRaw) : null;
+  const unit = priceAuditNumber(row.unitPriceExVat), gross = priceAuditNumber(row.grossLineTotalExVat);
+  const safeUnitPrice = unit > 0 ? r2(unit) : quantity && gross > 0 ? r2(gross / quantity) : null;
+  const lineTotal = quantity == null ? null : aiLineTotal(row, quantity);
+  const name = aiRowAgreedName(row);
+  return { ok: true, barcode, name, nameAgreed: !!name, quantity, safeUnitPrice, lineTotal: lineTotal == null ? null : r2(lineTotal) };
+}
+// v423: השם שנקרא בשורה, לחלון "מוצר חדש" — רק כשכל הקריאות שמכריעות זהות קראו אותו שם (או כשאין קריאות להשוות ביניהן).
+// כשכל אחת קראה שם אחר (בשטח: "מעדן פאוץ ונ", "מעדן פרו פיסטוק בטעם", "מעדן פסק זמן" — ובנייר "גמדים פאוץ בטע…") אף אחד מהם
+// אינו השם, והשדה נשאר ריק: כותבים את השם שעל המוצר.
+function aiRowAgreedName(row) {
+  const name = String(row && row.description || '').trim().slice(0, 160);
+  const proof = row && row.modelVerification;
+  const reads = proof && proof.version === 1 && Array.isArray(proof.readings)
+    ? proof.readings.filter(r => r && r.values && AI_SCAN_IDENTITY_READS.includes(r.read)) : [];
+  if (reads.length < 2) return name;
+  const names = reads.map(r => String(r.values.description || '').trim());
+  return names.every(n => n === names[0]) ? name : '';
+}
 function aiVerifiedUnknownProductRows(barcode) {
   const expected = normalizeBarcode(barcode || '');
   const rows = [];
@@ -17602,6 +17661,11 @@ function aiResolveInvoiceBarcodeNow(row) {
   const observedPattern = aiNormalizeBarcodePattern(observedRaw);
   const resolved = normalizeBarcode(row && row.barcode != null ? row.barcode : '');
   if (row && row.modelVerification && row.modelVerification.version === 1 && (row.modelVerification.issues || []).includes('identity') && method !== 'user_confirmed') {
+    // v423: כל הקריאות קראו את אותו ברקוד תקין שאינו במאגר — מוצר חדש, לפני רמזי השם ולפני ההכרעה לפי מחיר ושם
+    const agreed = aiAgreedUnknownProductData(row);
+    if (agreed.ok) return { error: 'נמצא בתעודה ברקוד חדש שאינו קיים במערכת', suggestion: { unknownProduct: true, agreedReads: true, nameAgreed: agreed.nameAgreed,
+      barcode: agreed.barcode, productName: agreed.name, printedDescription: String(row.description || '').trim(), quantity: agreed.quantity, safeUnitPrice: agreed.safeUnitPrice,
+      lineTotal: agreed.lineTotal, observed: agreed.barcode, method: 'agreed_unknown_full' } };
     const candidates = aiModelIdentityCandidates(row);
     const automatic = aiModelPriceResolution(row, candidates);
     if (automatic) return automatic;
@@ -20354,7 +20418,7 @@ function aiOpenManualNewProduct(documentIndex, rowIndex, barcode) {
   openProdModal(null, false, barcode, 'ai_manual_new');
   aiManualNewProductContext = { response: aiScanResponse, documentIndex, rowIndex, doc: source.doc, mapped: row, signature: JSON.stringify(row), barcode };
   setAiUnknownProductBarcodeLock(true, barcode); // הברקוד הוא מה שהוקלד מהנייר ואושר; משנים אותו רק בהקלדה מחדש
-  $('prod_name').value = String(row.description || '').trim().slice(0, 160);
+  $('prod_name').value = aiRowAgreedName(row); // v423: ריק כשהקריאות לא הסכימו על השם
   if (unit > 0) $('prod_price').value = r2(unit);
   updateProdRecHint();
   const nameInput = $('prod_name'); if (nameInput) { nameInput.focus(); if (nameInput.select) nameInput.select(); }
@@ -20444,7 +20508,13 @@ function aiOpenUnknownProduct(documentIndex, rowIndex) {
   const doc = aiScanResponse.scan.documents.find(item => Number(item && item.noteIndex) === Number(documentIndex));
   const row = doc && Array.isArray(doc.rows) ? doc.rows[Number(rowIndex)] : null;
   const unknown = aiVerifiedUnknownProductData(row, { allowCatalogExisting: true });
-  if (!unknown.ok) { showToast(unknown.error || 'המוצר החדש כבר אינו זמין להוספה', null, null, 3600); return false; }
+  if (!unknown.ok) {
+    // v423: ברקוד שכל הקריאות קראו ואינו במאגר — חלון "מוצר חדש" עם הברקוד נעול, כמו ברקוד שהוקלד מהנייר (aiOpenManualNewProduct),
+    // והשמירה משייכת את השורה. השם ממולא רק כשהקריאות הסכימו עליו (aiRowAgreedName); אחרת כותבים את השם שעל המוצר.
+    const suggestion = row ? (aiResolveInvoiceBarcode(row) || {}).suggestion : null;
+    if (suggestion && suggestion.method === 'agreed_unknown_full') return aiOpenManualNewProduct(Number(documentIndex), Number(rowIndex), suggestion.barcode);
+    showToast(unknown.error || 'המוצר החדש כבר אינו זמין להוספה', null, null, 3600); return false;
+  }
   aiUnknownProductCreateContext = { response: aiScanResponse, documentIndex: Number(documentIndex), rowIndex: Number(rowIndex), barcode: unknown.barcode };
   const existing = aiCatalogBarcodeMatches(unknown.barcode, false);
   if (existing.length > 1) { aiUnknownProductCreateContext = null; showToast('הברקוד קיים ביותר ממוצר אחד — יש לתקן את הכפילות לפני המשך', null, null, 4200); return false; }
