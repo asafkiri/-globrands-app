@@ -80,6 +80,7 @@ node --test tools/paper-gate.test.mjs              # שורות שמחכות ל�
 node --test tools/promo-below-minimum.test.mjs     # מבצע שהספק נתן בתעודה בלי המינימום נקלט כמבצע רגיל כבר בקליטה — בלי "פער מחיר", בלי מסך "בעיות" ובלי התראה; ומסך ההשוואה אומר מה נמצא — "סגור תעודה עם החוסרים" רק כשיש חוסר (v420)
 node --test tools/pending-save.test.mjs            # שמירה שלא אושרה: "אשר וקלוט" דרך שומר הלחיצות, הפס, ניסיון שלא הגיע / שכבר נשמר, סגירה ופתיחה; והמנתח אינו עוצר את השמירה (v421)
 node tools/confirm-tap-browser.mjs                 # אותו דבר בלחיצות אמיתיות — Chromium, 390px (v421)
+node --test tools/promo-credit-banner.test.mjs     # "הגיע" בבאנר הכתום של זיכוי מבצע ובבאנר הכחול של זיכוי שהועבר; "אימות מרכזת ספק" נמחק (v426)
 ```
 
 `sign-small-layout` מריצה את האפליקציה בדפדפן אמיתי (Playwright + Chromium) ומשווה
