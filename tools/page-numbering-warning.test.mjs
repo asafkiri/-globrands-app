@@ -235,10 +235,10 @@ test('7. קליטה פתוחה שנשמרה בטלפון נפתחת מחדש מ�
   assert.equal(scans, 2, 'שתי סריקות, אחת לכל תעודה — רק בקליטה המקורית');
 });
 
-test('8. הגרסה עלתה ל-424, כולל הכותרת וה-service worker', () => {
+test('8. הגרסה עלתה ל-425, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '424'/);
-  assert.match(html, /<title>הזמנות יטבתה - v424 תפריט ראשי<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v424 תפריט ראשי</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v424/);
+  assert.match(html, /const APP_VERSION = '425'/);
+  assert.match(html, /<title>הזמנות יטבתה - v425 מסך ניהול<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v425 מסך ניהול</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v425/);
 });

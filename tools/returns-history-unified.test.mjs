@@ -606,3 +606,21 @@ test('מסכי המשנה בהגדרות חוזרים להגדרות גם כשה
     assert.equal(view(c), 'settings');
   }
 });
+
+test('בניהול יש ארבע פעולות. התעודות נגישות מהתפריט ומהתראה פתוחה', () => {
+  const c = setup({ returns: [VERIFIED_GAP] });
+  const tap = id => c.events.get(id + ':click')({ type: 'click' });
+  tap('segManage');
+  assert.equal(c.node('workReceipts').hidden, true);
+  assert.deepEqual([...appHtml(c).matchAll(/data-role="(rc-[^"]+)"/g)].map(m => m[1]),
+    ['rc-prices', 'rc-promos', 'rc-analysis', 'rc-launches']);
+  assert.match(appHtml(c), /data-role="gap-goto"/);
+  c.click('gap-goto');
+  assert.equal(view(c), 'receiptsHistory');
+  tap('brandHome');
+  tap('btnReceiptsHistory');
+  assert.equal(view(c), 'receiptsHistory');
+  tap('brandHome');
+  tap('segReceiving');
+  assert.equal(c.node('workReceipts').hidden, false);
+});

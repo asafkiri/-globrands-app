@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>הזמנות יטבתה - v424 תפריט ראשי</title>
+    <title>הזמנות יטבתה - v425 מסך ניהול</title>
 
     <!-- PWA: התקנה כאפליקציה במסך מלא (אנדרואיד + אייפון) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -151,7 +151,7 @@
     <!-- תוכן ראשי -->
     <div id="draftHandoffBanner" class="max-w-3xl mx-auto px-4" aria-live="polite"></div>
     <main id="app" class="max-w-3xl mx-auto p-4"></main>
-    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v424 תפריט ראשי</div>
+    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v425 מסך ניהול</div>
 
     <!-- כפתור סיום הזמנה (צף) -->
     <div id="cartWrap" class="fixed bottom-6 inset-x-0 flex justify-center pointer-events-none px-4 z-20">
@@ -722,7 +722,7 @@ const draftHandoffs = {}, handoffFinalizing = {}, handoffFinishPlans = {};
 let handoffApplying = false, handoffUserEdit = false, receiptFinalizing = false;
 let localReceivingFinalizer = null, receiptLocalEpoch = 0, qtyReceiptEpoch = null, scanReceiptEpoch = null, scannerEpoch = 0;
 let orderDraftId = null, orderDraftNote = '';
-const APP_VERSION = '424'; // תפריט ראשי
+const APP_VERSION = '425'; // מסך ניהול
 // v398: תווית הגרסה ביומן הפעולות ובקובץ הגיבוי (עד כאן מחרוזת קבועה שנשארה 'v396_second_strong_read')
 const APP_VERSION_LABEL = 'v' + APP_VERSION + '_line_clear';
 let receiptAnalysisCache = null, receiptAnalysisPending = null;
@@ -3391,7 +3391,7 @@ function updateNavigation(isMain) {
   $('quickReceiving').hidden = currentView !== 'returns';
   $('workHistory').hidden = currentView !== 'order';
   $('workAppOrders').hidden = currentView === 'appOrders';
-  $('workReceipts').hidden = currentView === 'receiptsHistory';
+  $('workReceipts').hidden = currentView === 'receiptsHistory' || currentView === 'manage';
   const titles = { order:'הזמנה', returns:'החזרות', receiving:'קליטת סחורה', manage:'ניהול',
     history:'הזמנות קודמות', appOrders:'הוזמן באפליקציה', receiptsHistory:'תעודות', settings:'הגדרות' };
   const back = !home && !isMain && workBackTarget() !== 'home';
@@ -9367,10 +9367,9 @@ function renderManage() {
       '<div class="grid grid-cols-2 gap-2">' +
         btn('rc-prices', 'fa-tags text-blue-600', 'מוצרים ומחירים') +
         btn('rc-promos', 'fa-percent text-rose-600', 'מבצעים') +
-        btn('rc-history', 'fa-folder-open text-blue-600', 'תעודות') +
         btn('rc-analysis', 'fa-chart-simple text-emerald-600', 'ניתוח מוצרים') +
         // v276: ייבוא מוצרים חדשים ממצגת ההשקות
-        btn('rc-launches', 'fa-folder-plus text-violet-600', 'ייבוא מוצרים חדשים (השקות)', 'col-span-2 border-violet-200') +
+        btn('rc-launches', 'fa-folder-plus text-violet-600', 'ייבוא מוצרים חדשים (השקות)', 'border-violet-200') +
       '</div>' +
     '</div>';
 }
