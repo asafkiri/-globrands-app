@@ -299,10 +299,10 @@ test('6. השער (419): "בשורה הזאת יש מוצר שעוד לא קיי
   assert.equal(c.scanCalls, 1);
 });
 
-test('7. הגרסה עלתה ל-423, כולל הכותרת וה-service worker', () => {
+test('7. הגרסה עלתה ל-424, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '423'/);
-  assert.match(html, /<title>הזמנות יטבתה - v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v423/);
+  assert.match(html, /const APP_VERSION = '424'/);
+  assert.match(html, /<title>הזמנות יטבתה - v424 תפריט ראשי<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v424 תפריט ראשי</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v424/);
 });

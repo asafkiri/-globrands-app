@@ -81,7 +81,9 @@ test('setView("returnsHistory") — הכינוי הישן נוחת במסך הת
   c.run("setView('returnsHistory')");
   assert.equal(view(c), 'receiptsHistory', 'הכינוי הישן מתורגם למסך המאוחד — גם מהיסטוריית הדפדפן');
   assert.equal(c.run('mainMode'), 'receiving', 'מסך היסטוריה אינו משנה את המצב הראשי');
-  assert.ok(c.node('btnReceiptsHistory').className.includes('bg-blue-800'), 'כפתור "תעודות" בכותרת נצבע כמסך הפתוח');
+  assert.equal(c.node('workReceipts').hidden, true, 'אין קיצור כפול לתעודות בתוך המסך הפתוח');
+  assert.equal(c.node('backToOrder').hidden, false, 'החזרה לקליטה זמינה');
+  assert.match(appHtml(c), /היסטוריית תעודות/);
 });
 
 test('setView("receiptsHistory") מצייר את הכותרת המאוחדת — ואין עוד "נקה הכל" בכותרת', () => {
@@ -496,7 +498,7 @@ test('מחיקה ותעודה שמגיעה מהענן: המאזין של אוס�
 
   // המאזין עצמו: מצייר מחדש גם כשהמסך המאוחד פתוח (לא רק בלשונית החזרות)
   const source = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(source, /returns = snap\.docs\.map[^\n]*\n\s*if \(currentView === 'returns' \|\| currentView === 'receiptsHistory'\) rerender\(\);/, 'השומר של onSnapshot');
+  assert.match(source, /returns = snap\.docs\.map[^\n]*\n\s*if \(currentView === 'home' \|\| currentView === 'returns' \|\| currentView === 'receiptsHistory'\) rerender\(\);/, 'השומר של onSnapshot');
 });
 
 // ===== ה. המסך הישן נעלם =====
@@ -511,7 +513,7 @@ test('המסך הנפרד של היסטוריית החזרות אינו קיים
   assert.ok(!source.includes('renderReturnsHistory') && !source.includes('rvOrigin'), 'אין שרידים בקוד');
   assert.ok(!source.includes("setView('returnsHistory')"), 'אף אחד לא מנווט למסך הישן');
   assert.ok(source.includes("{ name: 'returns', label: 'היסטוריית חזרות' }"), 'אוסף הגיבוי שומר את שמו — הוא לא מסך');
-  assert.match(source, /id="btnReceiptsHistory"[^>]*title="היסטוריית תעודות"[^>]*aria-label="היסטוריית תעודות"/, 'כפתור "תעודות" בכותרת מתאר את המסך המאוחד');
+  assert.match(source, /id="btnReceiptsHistory"[^>]*title="היסטוריית תעודות"[^>]*aria-label="היסטוריית תעודות"/, 'כפתור "תעודות" בתפריט מתאר את המסך המאוחד');
 });
 
 // ===== ו. גרסה =====
@@ -548,4 +550,59 @@ test('v379: בכרטיס מאומת יש כפתור "בטל אימות" אחד �
   // והכפתור עדיין חי: שואל קודם
   c.click('uncredit', 'ret-ok');
   assert.deepEqual(json(c, 'testConfirms.map(x => x.title)'), ['ביטול אימות']);
+});
+
+test('התפריט שומר את הטיוטות במעבר בין קליטה, החזרות והזמנה', () => {
+  const c = setup({ returns: [] });
+  const tap = id => c.events.get(id + ':click')({ type: 'click' });
+  c.run("orderState['p-milk'] = { amount:'3', unit:'unit' }; returnsList = [{productId:'p-milk', name:'חלב', qty:2}]; receiptList = [{productId:'p-milk', name:'חלב', qty:1, unitPrice:7.42}];");
+  const drafts = () => json(c, '[orderState, returnsList, receiptList]');
+  const before = drafts();
+  tap('brandHome');
+  assert.equal(view(c), 'home');
+  assert.equal(c.node('homeMenu').hidden, false);
+  assert.equal(c.node('searchWrap').style.display, 'none');
+  tap('segReceiving');
+  assert.equal(view(c), 'receiving');
+  assert.equal(c.node('quickReturns').hidden, false);
+  tap('quickReturns');
+  assert.equal(view(c), 'returns');
+  assert.equal(c.node('quickReceiving').hidden, false);
+  tap('quickReceiving');
+  tap('workReceipts');
+  tap('backToOrder');
+  assert.equal(view(c), 'receiving');
+  tap('brandHome');
+  tap('segOrder');
+  assert.equal(view(c), 'order');
+  assert.equal(c.node('searchWrap').style.display, '');
+  tap('brandHome');
+  assert.deepEqual(drafts(), before);
+  assert.equal(c.writes.length, 0);
+});
+
+test('התראות הבית מתעדכנות, פותחות תעודות גם עם מסנן ישן ונעלמות לאחר טיפול', () => {
+  const c = setup({ returns: [PENDING, VERIFIED_GAP] });
+  c.run("setView('home'); receiptsHistoryFilter = 'done';");
+  assert.match(appHtml(c), /data-role="gap-goto"/);
+  assert.match(appHtml(c), /data-role="ret-history"/);
+  c.run('renderReceiving()');
+  assert.match(appHtml(c), /data-role="ret-history"/);
+  c.click('ret-history');
+  assert.equal(view(c), 'receiptsHistory');
+  assert.match(appHtml(c), /data-id="ret-pending"/);
+  c.run("setView('home'); returns = []; rerender()");
+  assert.equal(appHtml(c), '');
+});
+
+test('מסכי המשנה בהגדרות חוזרים להגדרות גם כשהכניסה הייתה מהתפריט', () => {
+  const c = setup({ returns: [] });
+  c.run("setView('home'); setView('settings')");
+  for (const child of ['contacts', 'backup', 'actionLog', 'trash']) {
+    c.run("setView('" + child + "')");
+    assert.equal(c.node('backToOrder').hidden, false);
+    assert.match(c.node('backToOrder').innerHTML, /חזרה להגדרות/);
+    c.events.get('backToOrder:click')({ type: 'click' });
+    assert.equal(view(c), 'settings');
+  }
 });

@@ -94,7 +94,7 @@ test('כותרת הדוח אומרת שהחזרות לפי יום אימות ה�
 
 test('הגרסה עלתה (406 ומעלה), כולל ה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '423'/); // גרסה 423: ברקוד חדש שכל הקריאות קראו הוא מוצר חדש
+  assert.match(html, /const APP_VERSION = '424'/); // גרסה 424: תפריט ראשי
   assert.match(html, /APP_VERSION_LABEL = 'v' \+ APP_VERSION \+ '_line_clear'/);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v423/);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v424/);
 });

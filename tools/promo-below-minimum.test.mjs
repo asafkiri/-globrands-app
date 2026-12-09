@@ -479,10 +479,10 @@ test('10. מסך התוצאות אומר מה באמת נמצא: פער מחיר
   assert.deepEqual([only(['price']), only(['price', 'promo_missing', 'printed_promo']), only(['price', 'shortage']), only(['surplus']), only(['printed_promo']), only([])], [1, 2, 0, 0, 0, 0]);
 });
 
-test('11. הגרסה עלתה ל-423, כולל הכותרת וה-service worker', () => {
+test('11. הגרסה עלתה ל-424, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '423'/);
-  assert.match(html, /<title>הזמנות יטבתה - v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v423/);
+  assert.match(html, /const APP_VERSION = '424'/);
+  assert.match(html, /<title>הזמנות יטבתה - v424 תפריט ראשי<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v424 תפריט ראשי</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v424/);
 });

@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>הזמנות יטבתה - v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</title>
+    <title>הזמנות יטבתה - v424 תפריט ראשי</title>
 
     <!-- PWA: התקנה כאפליקציה במסך מלא (אנדרואיד + אייפון) -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="יטבתה">
-    <meta name="theme-color" content="#1d4ed8">
+    <meta name="theme-color" content="#ffffff">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -43,77 +43,85 @@
       .anchor-alert { animation: anchorAlertPulse 1.4s ease-out infinite; }
       .anchor-alert-btn { background:#fff !important; color:#be123c !important; }
       @media (prefers-reduced-motion: reduce) { .anchor-alert { animation:none; } }
+      /* v424: the menu scrolls with the page. Only the compact work bar stays pinned. */
+      body.y-home { background:#f3f6fa; }
+      .y-bar { background:white; color:#16263f; border-bottom:1px solid #e0e7ef; }
+      .y-bar [hidden], #homeMenu[hidden], .y-home .y-work, .y-home #searchWrap { display:none !important; }
+      .y-top,.y-links { display:flex; align-items:center; gap:10px; max-width:48rem; margin:auto; padding:0 16px; }
+      .y-top { min-height:52px; }
+      .y-home .y-top { min-height:72px; max-width:540px; }
+      .y-bar button, #homeMenu button { touch-action:manipulation; min-height:44px; }
+      .y-brand,#brandHome,.y-switch,.y-links button,.y-net,#btnSettings { display:flex; align-items:center; gap:7px; }
+      .y-brand { font-size:26px; font-weight:800; gap:12px; margin-right:4px; }
+      .y-logo { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:#185ada; color:white; }
+      .y-net { margin-inline-start:auto; font-size:13px; color:#3c5661; white-space:nowrap; }
+      #onlineDot { width:9px; height:9px; box-shadow:none; }
+      #onlineDot.bg-green-400 { background:#159268; }
+      #btnSettings { width:44px; justify-content:center; }
+      #brandHome,.y-switch,#backToOrder { font-weight:750; font-size:16px; }
+      .y-switch { color:#185ada; margin-inline-start:auto; }
+      #quickReturns { color:#087f5b; }
+      .y-links { flex-wrap:wrap; gap:0 16px; font-size:14px; font-weight:650; }
+      .y-links button { color:#334e6a; }
+      #backToOrder { margin-inline-end:auto; }
+      #workTitle { margin-inline-end:auto; font-size:18px; font-weight:800; }
+      .y-bar #searchInput { background:#f3f6fa; color:#16263f; border-color:#d5dfea; }
+      .y-bar #searchInput:focus { border-color:#185ada; }
+      .y-bar #searchInput::placeholder,.y-bar #searchWrap i { color:#526984; }
+      #homeMenu,.y-home #app { max-width:540px; margin:auto; padding-inline:18px; }
+      #homeMenu { display:grid; gap:14px; padding-top:24px; }
+      #homeMenu button { display:flex; align-items:center; justify-content:center; min-width:0; font-weight:750; line-height:1.18; }
+      #homeMenu .y-main { min-height:92px; padding:14px 27px 14px 20px; gap:20px; border-radius:19px; color:white; font-size:27px; font-weight:800; }
+      .y-main svg:last-child { margin-inline-start:auto; }
+      #segReceiving { background:#185ada; }
+      #segReturns { background:#087f5b; }
+      .y-medium,.y-small { display:grid; gap:11px; }
+      .y-medium { grid-template-columns:1fr 1.19fr 1fr; margin-top:8px; }
+      .y-small { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:-3px; }
+      .y-medium button,.y-small button { background:white; border:1px solid #d5dfea; color:#16263f; }
+      .y-medium button { position:relative; flex-direction:column; gap:10px; padding:8px 2px; border-radius:15px; }
+      #homeMenu .y-medium button { min-height:89px; font-size:clamp(14px,3.85vw,17px); }
+      #homeMenu #btnAppOrders { font-size:clamp(13px,3.6vw,16px); }
+      .y-medium svg,.y-small svg { color:#304a69; flex:none; }
+      #appOrdersBadge { position:absolute; top:5px; left:5px; }
+      #homeMenu .y-small button { min-height:46px; border-radius:12px; gap:8px; font-size:14px; font-weight:650; color:#334e6a; }
+      .y-home #app { padding-top:16px; }
+      .y-notice { display:flex; align-items:center; gap:9px; width:100%; min-height:47px; margin-bottom:9px; padding:9px 13px; border:1px solid #f4cccc; border-radius:12px; background:#fff2f2; color:#b63039; font-size:15px; font-weight:700; text-align:right; }
+      .y-notice svg { flex:none; }
+      .y-notice small { margin-inline-start:auto; white-space:nowrap; font-size:14px; }
+      .y-notice.info { color:#174e99; border-color:#c3daf6; background:#edf5ff; }
+      @media(max-width:370px) {
+        .y-top,.y-links { padding-inline:10px; gap:5px; }
+        .y-links { column-gap:10px; font-size:13px; }
+        .y-top .y-net { font-size:11px; gap:4px; }
+        #homeMenu,.y-home #app { padding-inline:12px; }
+        .y-medium,.y-small { gap:7px; }
+        #homeMenu .y-main { padding-inline:18px 14px; gap:12px; font-size:24px; }
+        .y-notice { padding-inline:9px; gap:5px; font-size:14px; }
+      }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 pb-28">
+<body class="y-home bg-slate-50 text-slate-800 pb-10">
 
-    <!-- כותרת -->
-    <header class="sticky top-0 z-30 bg-gradient-to-l from-blue-700 to-blue-500 text-white shadow-lg">
-      <!-- v314: הכותרת הייתה גבוהה מדי בטלפון — ארבע שורות דביקות אכלו רבע
-           מהמסך. השם, הלוגו וסטטוס הרשת יושבים עכשיו בשורה אחת נמוכה
-           (h-10 במקום h-16, וסטטוס לצד השם במקום מתחתיו). -->
-      <div class="max-w-3xl mx-auto px-4 h-10 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 cursor-pointer min-w-0" id="brandHome">
-          <div class="w-7 h-7 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-black text-base shrink-0">י</div>
-          <h1 class="text-[15px] font-black leading-none truncate">הזמנות יטבתה</h1>
-          <span id="onlineDot" class="inline-flex rounded-full h-2.5 w-2.5 bg-green-400 shadow-[0_0_6px_rgba(74,222,128,.8)] shrink-0"></span>
-          <span id="onlineText" class="text-[10px] text-blue-50/90 font-medium shrink-0">מחובר</span>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <!-- v307: הכפתורים "מצב כהה" ו"הערות" ירדו מהכותרת — הם לא היו בשימוש.
-               v313: גם כפתור ההיסטוריה ירד מכאן, לשורה משלו (navHistory) יחד עם
-               כפתור התעודות. בשורה הזאת נשאר רק גלגל ההגדרות. -->
-          <button id="btnSettings" class="btn-tap w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center border border-white/15 text-sm" title="הגדרות"><i class="fa-solid fa-gear"></i></button>
-        </div>
+    <header class="y-bar sticky top-0 z-30">
+      <div class="y-top">
+        <h1 id="homeBrand" class="y-brand"><span class="y-logo"><svg aria-hidden="true" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v3l3 5v10H4V11l3-5z M7 6h10 M4 11h16 M14 11v10 M14 11l3-5 M7 16c0-1 1.8-3 1.8-3s1.8 2 1.8 3a1.8 1.8 0 1 1-3.6 0"/></svg></span>יטבתה</h1>
+        <button id="brandHome" class="y-work"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg> תפריט ראשי</button>
+        <button id="quickReturns" class="y-switch y-work" hidden><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6 M4 10h10a7 7 0 0 1 7 7v3"/></svg> החזרות</button>
+        <button id="quickReceiving" class="y-switch y-work" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V5h12v12H8m-6 0h2m10-9h4l4 5v4h-2m-6 0h2m-1.7-4H22 M8 17.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 17.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg> קליטה</button>
+        <span class="y-net" role="status">
+          <span id="onlineDot" class="rounded-full bg-green-400"></span>
+          <span id="onlineText">מחובר</span>
+        </span>
+        <button id="btnSettings" class="btn-tap" aria-label="הגדרות" title="הגדרות"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 3.6 10.2 2h3.6l.6 1.6 1.9.8 1.6-.7 2.5 2.5-.7 1.6.8 1.9 1.5.6v3.5l-1.5.6-.8 1.9.7 1.6-2.5 2.5-1.6-.7-1.9.8-.6 1.5h-3.6l-.6-1.5-1.9-.8-1.6.7-2.5-2.5.7-1.6-.8-1.9-1.5-.6v-3.5l1.5-.6.8-1.9-.7-1.6 2.5-2.5 1.6.7z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/></svg></button>
       </div>
-
-      <!-- v313: שני כפתורי ניווט קבועים, במקום כפתור שעון אחד שהוביל למקום אחר
-           בכל מסך (הזמנה → היסטוריית הזמנות, קליטה/ניהול → תעודות, חזרות →
-           היסטוריית חזרות). אי אפשר היה לדעת לאן הוא לוקח.
-           עכשיו: שתי מטרות = שני כפתורים רחבים עם תוויות, גלויים בכל המסכים.
-           v378: היסטוריית החזרות אוחדה לתוך מסך התעודות — הכפתור בראש מסך
-           החזרות פותח את אותה היסטוריית תעודות מאוחדת כמו כפתור "תעודות" כאן. -->
-      <div id="navHistory" class="max-w-3xl mx-auto px-4 pb-1.5">
-        <!-- v318: שלושה כפתורים בשורה אחת. התוויות התקצרו כי בשליש רוחב
-             מסך טלפון "היסטוריית הזמנות" נחתך באמצע ממילא — האייקון נושא
-             את המשמעות, והתווית המלאה נשארת ב-title ו-aria-label. -->
-        <div class="flex gap-1.5">
-          <button id="btnAppOrders" class="btn-tap flex-1 min-w-0 h-10 rounded-xl bg-white text-blue-700 shadow-lg ring-1 ring-blue-900/10 flex items-center justify-center gap-1 px-1" title="הוזמן באפליקציה של יטבתה" aria-label="הוזמן באפליקציה של יטבתה">
-            <i class="fa-solid fa-mobile-screen text-sm shrink-0"></i>
-            <span class="font-black text-[12.5px] truncate">באפליקציה</span>
-            <span id="appOrdersBadge" class="hidden shrink-0 text-[10px] font-black bg-emerald-100 text-emerald-700 rounded-full px-1.5 py-0.5"></span>
-          </button>
-          <button id="btnOrdersHistory" class="btn-tap flex-1 min-w-0 h-10 rounded-xl bg-white text-blue-700 shadow-lg ring-1 ring-blue-900/10 flex items-center justify-center gap-1 px-1" title="היסטוריית הזמנות" aria-label="היסטוריית הזמנות">
-            <i class="fa-solid fa-clock-rotate-left text-sm shrink-0"></i>
-            <span class="font-black text-[12.5px] truncate">הזמנות</span>
-          </button>
-          <button id="btnReceiptsHistory" class="btn-tap flex-1 min-w-0 h-10 rounded-xl bg-white text-blue-700 shadow-lg ring-1 ring-blue-900/10 flex items-center justify-center gap-1 px-1" title="היסטוריית תעודות" aria-label="היסטוריית תעודות">
-            <i class="fa-solid fa-file-invoice text-sm shrink-0"></i>
-            <span class="font-black text-[12.5px] truncate">תעודות</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- לשוניות מצב -->
-      <div id="modeTabs" class="max-w-3xl mx-auto px-4 pb-1.5">
-        <div class="flex bg-white/10 rounded-xl p-0.5 border border-white/15">
-          <button id="segOrder" class="flex-1 py-1.5 rounded-lg text-sm font-black flex items-center justify-center gap-1.5"><i class="fa-solid fa-cart-shopping text-xs"></i> הזמנה</button>
-          <button id="segReturns" class="flex-1 py-1.5 rounded-lg text-sm font-black flex items-center justify-center gap-1.5"><i class="fa-solid fa-rotate-left text-xs"></i> חזרות</button>
-          <button id="segReceiving" class="flex-1 py-1.5 rounded-lg text-sm font-black flex items-center justify-center gap-1.5"><i class="fa-solid fa-truck-ramp-box text-xs"></i> קליטה</button>
-          <!-- v279: ניהול הוא טאב קבוע בשורה — לא כרטיס מתקפל בתוך הקליטה -->
-          <button id="segManage" class="flex-1 py-1.5 rounded-lg text-sm font-black flex items-center justify-center gap-1.5"><i class="fa-solid fa-screwdriver-wrench text-xs"></i> ניהול</button>
-        </div>
-      </div>
-
-      <!-- v289: סרגל חזרה — בכותרת הדביקה, באותו מקום של לשוניות המצב.
-           קודם הוא היה fixed בתחתית המסך, ובאייפון הוא קפץ מעלה־מטה בכל
-           פעם שסרגל הדפדפן הצטמצם או התרחב בזמן גלילה. -->
-      <div id="backTabs" class="hidden max-w-3xl mx-auto px-4 pb-1.5">
-        <button id="backToOrder" class="btn-tap w-full bg-white/15 border border-white/25 text-white rounded-xl py-2 font-black flex items-center justify-center gap-2">
-          <i class="fa-solid fa-chevron-right"></i> חזרה להזמנה
-        </button>
-      </div>
-
+      <nav class="y-links y-work" aria-label="ניווט במסך העבודה">
+        <span id="workTitle"></span>
+        <button id="backToOrder" hidden></button>
+        <button id="workAppOrders" title="הוזמן באפליקציה של יטבתה"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10q1 0 1 1v18q0 1-1 1H7q-1 0-1-1V3q0-1 1-1z M11 18.5h2"/></svg> באפליקציה <span id="workAppCount"></span></button>
+        <button id="workHistory" aria-label="הזמנות קודמות" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l3 2"/></svg> קודמות</button>
+        <button id="workReceipts" title="היסטוריית תעודות"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h3"/></svg> תעודות</button>
+      </nav>
       <!-- חיפוש -->
       <div id="searchWrap" class="max-w-3xl mx-auto px-4 pb-2">
         <div class="relative">
@@ -124,10 +132,26 @@
       </div>
     </header>
 
+    <nav id="homeMenu" aria-label="תפריט ראשי">
+      <button id="segReceiving" class="btn-tap y-main"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V5h12v12H8m-6 0h2m10-9h4l4 5v4h-2m-6 0h2m-1.7-4H22 M8 17.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 17.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg> קליטת סחורה <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="segReturns" class="btn-tap y-main"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6 M4 10h10a7 7 0 0 1 7 7v3"/></svg> החזרות <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="y-medium">
+        <button id="segOrder" class="btn-tap"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l2-8H6 M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg> הזמנה</button>
+        <button id="btnAppOrders" class="btn-tap" title="הוזמן באפליקציה של יטבתה">
+          <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10q1 0 1 1v18q0 1-1 1H7q-1 0-1-1V3q0-1 1-1z M11 18.5h2"/></svg> <span>הוזמן באפליקציה</span><span id="appOrdersBadge" class="hidden text-xs font-black rounded-full px-1.5 bg-emerald-100 text-emerald-700"></span>
+        </button>
+        <button id="btnReceiptsHistory" class="btn-tap" title="היסטוריית תעודות" aria-label="היסטוריית תעודות"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h3"/></svg> תעודות</button>
+      </div>
+      <div class="y-small">
+        <button id="btnOrdersHistory" class="btn-tap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l3 2"/></svg> הזמנות קודמות</button>
+        <button id="segManage" class="btn-tap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h6v7H3V3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg> ניהול</button>
+      </div>
+    </nav>
+
     <!-- תוכן ראשי -->
     <div id="draftHandoffBanner" class="max-w-3xl mx-auto px-4" aria-live="polite"></div>
     <main id="app" class="max-w-3xl mx-auto p-4"></main>
-    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v423 ברקוד חדש שכל הקריאות קראו הוא מוצר חדש</div>
+    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v424 תפריט ראשי</div>
 
     <!-- כפתור סיום הזמנה (צף) -->
     <div id="cartWrap" class="fixed bottom-6 inset-x-0 flex justify-center pointer-events-none px-4 z-20">
@@ -607,8 +631,8 @@ const INITIAL_PRODUCTS = RAW_PRODUCTS.map((raw, index) => {
 // ===== מצב =====
 let products = [], contacts = [], history = [], notes = [], trash = [], actionLog = [];
 let orderState = {};
-let currentView = 'order';
-let mainMode = 'order';
+let currentView = 'home';
+let mainMode = 'home';
 let returnsList = [];
 let returns = [];
 let pendingBarcodeProductId = null, pendingBarcodeEdit = false;
@@ -698,7 +722,7 @@ const draftHandoffs = {}, handoffFinalizing = {}, handoffFinishPlans = {};
 let handoffApplying = false, handoffUserEdit = false, receiptFinalizing = false;
 let localReceivingFinalizer = null, receiptLocalEpoch = 0, qtyReceiptEpoch = null, scanReceiptEpoch = null, scannerEpoch = 0;
 let orderDraftId = null, orderDraftNote = '';
-const APP_VERSION = '423'; // ברקוד שכל הקריאות קראו בשורה ואינו במאגר הוא מוצר חדש: הכרטיס מציג את הברקוד ומציע להוסיף אותו או לבחור מוצר קיים, ולא שואל "זה המוצר?" על ניחוש לפי שם
+const APP_VERSION = '424'; // תפריט ראשי
 // v398: תווית הגרסה ביומן הפעולות ובקובץ הגיבוי (עד כאן מחרוזת קבועה שנשארה 'v396_second_strong_read')
 const APP_VERSION_LABEL = 'v' + APP_VERSION + '_line_clear';
 let receiptAnalysisCache = null, receiptAnalysisPending = null;
@@ -2282,7 +2306,7 @@ function deliveryCreditReady() {
   return receiptDeliveryCredits.every(c => c.status === 'confirmed' && c.confirmedSignature === deliveryCreditSignature(c) && !deliveryCreditDuplicate(c));
 }
 function deliveryCreditOpenWork(message) {
-  hideReceiptSummary(); pendingReceipt = null; currentView = 'receiving'; renderReceiving();
+  hideReceiptSummary(); pendingReceipt = null; showReceivingWork();
   const host = $('rcDeliveryCredits'); if (host) host.scrollIntoView({ block: 'start' });
   showToast(message, null, null, 6000);
 }
@@ -3255,7 +3279,7 @@ function startListeners() {
   const retQ = query(retRef, orderBy('timestamp', 'desc'), limit(20));
   onSnapshot(retQ, (snap) => {
     returns = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (currentView === 'returns' || currentView === 'receiptsHistory') rerender();
+    if (currentView === 'home' || currentView === 'returns' || currentView === 'receiptsHistory') rerender();
   }, console.error);
 
   // הגדרות מחיר מומלץ — קטגוריות רווחיות
@@ -3291,7 +3315,7 @@ function startListeners() {
     scheduleMonthEndSnapshots();
     appOrderCache = null; // v288: קליטה חדשה יכולה לסגור סימון "הוזמן באפליקציה"
     // v285: גם מסך ההיסטוריה תלוי בתעודות — הריבוע "לא הגיע" נגזר מהן.
-    if (currentView === 'receiptsHistory' || currentView === 'receiving' || currentView === 'health' || currentView === 'history' || currentView === 'order') rerender();
+    if (currentView === 'home' || currentView === 'receiptsHistory' || currentView === 'receiving' || currentView === 'health' || currentView === 'history' || currentView === 'order') rerender();
     setTimeout(appOrdersSweep, 0); // v288: ניקוי סימונים שהסחורה שלהם כבר הגיעה
     setTimeout(migrateLegacyReceiptOffsets, 0);
     setTimeout(stampResolvedAiPriceFindings, 0); // v202
@@ -3353,29 +3377,27 @@ function setView(v) {
   if (v === 'returnsHistory') v = 'receiptsHistory'; // v378: מסך היסטוריית החזרות אוחד לתוך מסך התעודות — כל הפניה ישנה (גם מהיסטוריית הדפדפן) נוחתת שם
   currentView = v;
   movingId = null;
-  if (v === 'order' || v === 'returns' || v === 'receiving' || v === 'manage') mainMode = v;
+  if (v === 'home' || v === 'order' || v === 'returns' || v === 'receiving' || v === 'manage') mainMode = v;
   renderView();
   window.scrollTo({ top: 0 });
 }
-function updateModeTabs() {
-  const o = $('segOrder'), r = $('segReturns'), c = $('segReceiving'), m = $('segManage'); if (!o || !r || !c) return;
-  const base = 'flex-1 py-1.5 rounded-lg text-sm font-black flex items-center justify-center gap-1.5 whitespace-nowrap ';
-  const act = 'bg-white text-blue-700 shadow', off = 'text-white/75';
-  o.className = base + (mainMode === 'order' ? act : off);
-  r.className = base + (mainMode === 'returns' ? act : off);
-  c.className = base + (mainMode === 'receiving' ? act : off);
-  if (m) m.className = base + (mainMode === 'manage' ? act : off);
-}
-// v313: הכפתור של המסך שאנחנו נמצאים בו נצבע כהה — כדי שיהיה ברור
-// שזה המסך הפתוח, ולא כפתור שממתין ללחיצה.
-function updateNavHistory() {
-  const a = $('btnAppOrders'), o = $('btnOrdersHistory'), r = $('btnReceiptsHistory');
-  if (!o || !r || !a) return;
-  const base = 'btn-tap flex-1 min-w-0 h-10 rounded-xl shadow-lg ring-1 flex items-center justify-center gap-1 px-1 ';
-  const act = 'bg-blue-800 text-white ring-white/40', off = 'bg-white text-blue-700 ring-blue-900/10';
-  a.className = base + (currentView === 'appOrders' ? act : off);
-  o.className = base + (currentView === 'history' ? act : off);
-  r.className = base + (currentView === 'receiptsHistory' ? act : off);
+// The menu is a view of its own. Keep draft ownership and all work actions in their original views.
+function updateNavigation(isMain) {
+  const home = currentView === 'home';
+  document.body.classList.toggle('y-home', home);
+  $('homeMenu').hidden = !home;
+  $('homeBrand').hidden = !home;
+  $('quickReturns').hidden = currentView !== 'receiving';
+  $('quickReceiving').hidden = currentView !== 'returns';
+  $('workHistory').hidden = currentView !== 'order';
+  $('workAppOrders').hidden = currentView === 'appOrders';
+  $('workReceipts').hidden = currentView === 'receiptsHistory';
+  const titles = { order:'הזמנה', returns:'החזרות', receiving:'קליטת סחורה', manage:'ניהול',
+    history:'הזמנות קודמות', appOrders:'הוזמן באפליקציה', receiptsHistory:'תעודות', settings:'הגדרות' };
+  const back = !home && !isMain && workBackTarget() !== 'home';
+  $('backToOrder').hidden = !back;
+  $('workTitle').hidden = back;
+  $('workTitle').textContent = titles[currentView] || '';
   updateAppOrdersBadge();
 }
 // v318: המונה על הכפתור הוא הסיבה שהוא יושב בכותרת ולא נקבר במסך —
@@ -3384,10 +3406,8 @@ function updateAppOrdersBadge() {
   const b = $('appOrdersBadge'); if (!b) return;
   const n = appActiveList().length;
   b.textContent = n;
+  const count = $('workAppCount'); if (count) count.textContent = n ? '(' + n + ')' : '';
   b.classList.toggle('hidden', !n);
-  // בכפתור הפעיל הרקע כהה — תג בהיר עליו לא נקרא
-  b.className = (n ? '' : 'hidden ') + 'shrink-0 text-[10px] font-black rounded-full px-1.5 py-0.5 ' +
-    (currentView === 'appOrders' ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700');
 }
 function renderView() {
   renderDraftHandoffBanner();
@@ -3397,14 +3417,12 @@ function renderView() {
   const isManage = currentView === 'manage'; // v279
   const isMain = isOrder || isReturns || isReceiving || isManage;
   $('searchWrap').style.display = isOrder ? '' : 'none';
-  $('modeTabs').style.display = isMain ? '' : 'none';
-  $('backTabs').classList.toggle('hidden', isMain);
+  updateNavigation(isMain);
   // הריפוד התחתון נדרש רק בגלל כפתור הסיום הצף שבמסכים הראשיים
   document.body.classList.toggle('pb-28', isMain);
   document.body.classList.toggle('pb-10', !isMain);
-  updateModeTabs();
-  updateNavHistory();
-  if (isOrder) renderOrder();
+  if (currentView === 'home') renderHomeNotices();
+  else if (isOrder) renderOrder();
   else if (isReturns) renderReturns();
   else if (isReceiving) renderReceiving();
   else if (isManage) renderManage();
@@ -3431,11 +3449,31 @@ function renderView() {
   updateCart();
   updateBackBarLabel();
 }
+// Use the same balances, pending returns and filter-reset actions as the existing work screens.
+function renderHomeNotices() {
+  const gaps = supplierGaps();
+  const pending = returns.filter(r => !r.credited).length;
+  const open = gaps.openRecs === 1 ? 'תעודה אחת עם הפרש פתוח' : gaps.openRecs + ' תעודות עם הפרש פתוח';
+  const notice = (role, text, action, info = false) =>
+    '<button class="btn-tap y-notice' + (info ? ' info' : '') + '" data-role="' + role + '">' +
+    '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 7v6m0 3v.4"/></svg><span>' + htmlEscape(text) + '</span><small>' + action + '</small><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>';
+  const rows = gaps.lines.map(line => {
+    let text = line.kind === 'open' ? open : line.text;
+    if (line.kind === 'goods' && gaps.openRecs) text += ' · ' + open;
+    return notice('gap-goto', text, 'לטיפול', !line.owed);
+  });
+  if (pending) rows.push(notice('ret-history', pending === 1 ? 'תעודת החזרה אחת ממתינה לאימות' :
+    pending + ' תעודות החזרות ממתינות לאימות', 'לאימות'));
+  app.innerHTML = rows.join('');
+}
+function workBackTarget() {
+  return ['trash', 'health', 'backup', 'actionLog', 'contacts'].includes(currentView) ? 'settings' : mainMode;
+}
 function updateBackBarLabel() {
-  const b = $('backToOrder'); if (!b) return;
-  // (v289: הכפתור יושב בכותרת; הטקסט מתעדכן לפי המסך הראשי שחוזרים אליו)
-  const txt = (currentView === 'trash' || currentView === 'health' || currentView === 'backup' || currentView === 'actionLog') ? 'חזרה להגדרות' : (mainMode === 'returns' ? 'חזרה לחזרות' : (mainMode === 'receiving' ? 'חזרה לקליטה' : (mainMode === 'manage' ? 'חזרה לניהול' : 'חזרה להזמנה')));
-  b.innerHTML = '<i class="fa-solid fa-chevron-right"></i> ' + txt;
+  const b = $('backToOrder'); if (!b || b.hidden) return;
+  const labels = { settings:'חזרה להגדרות', returns:'חזרה להחזרות', receiving:'חזרה לקליטה',
+    manage:'חזרה לניהול', order:'חזרה להזמנה' };
+  b.innerHTML = '<i class="fa-solid fa-chevron-right"></i> ' + labels[workBackTarget()];
 }
 
 // ===== v245: מאזן פתוח מול הספק — באנר בולט בכל המסכים הראשיים =====
@@ -10995,7 +11033,12 @@ function receivingDropScanDoc(docIndex) {
   return { docIndex };
 }
 
+function showReceivingWork() {
+  if (currentView === 'receiving') renderReceiving();
+  else setView('receiving');
+}
 function renderReceiving() {
+  if (currentView === 'home') return; // A background photo refresh must not replace the menu alerts.
   renderDraftHandoffBanner();
   refreshPriceScannerNotice();
   const t = receiptTotals();
@@ -15280,7 +15323,7 @@ function paperRowCorrectionProblems() {
 }
 function paperRowEnsureBalanced() {
   if (!paperRowCorrectionProblems().length) return true;
-  hideReceiptSummary(); pendingReceipt = null; currentView = 'receiving'; renderReceiving();
+  hideReceiptSummary(); pendingReceipt = null; showReceivingWork();
   showToast('התיקונים עדיין אינם תואמים לסכום או לכמות שבסיכום התעודה. בדוק את השורות שתיקנת לפני הסיום.', null, null, 5500);
   return false;
 }
@@ -15367,7 +15410,7 @@ function openPaperRowCorrection(documentIndex, rowIndex, prefill = null) {
     aiScanError = unbalanced ? 'התיקון נשמר. סכומי השורות והכמויות עדיין צריכים להתאים לסיכום התעודה.' : aiScanEvaluation.valid ? '' : 'הפענוח עדיין דורש בדיקה — נשארו שורות לבירור.';
     // v399: תיקון שמאזן את התעודה משחרר קליטה שנעצרה על הסכום (yotvataRecheckFailedPaper).
     const released = yotvataRecheckFailedPaper();
-    saveReceiptDraft(); wrap.remove(); currentView = 'receiving'; renderReceiving(); refreshPriceAuditViews();
+    saveReceiptDraft(); wrap.remove(); showReceivingWork(); refreshPriceAuditViews();
     const stillGap = !released && receiptPaperScanState === 'failed' && (yotvataPaperGaps() || []).some(e => e.index === documentIndex);
     showToast(stillGap ? 'השורה תוקנה. התעודה עוד לא מתאזנת — המשך לשורות שנשארו בכרטיס.'
       : unbalanced ? 'התיקון נשמר. השורות המתוקנות עדיין אינן תואמות לסיכום הנייר — בדוק את ההודעה בקליטה.'
@@ -22656,7 +22699,7 @@ function returnCardInReceipts(r) {
 function receiptsRangeHtml() {
   return '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-4">' +
       '<div class="font-black text-slate-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-coins text-amber-500"></i> דוח לתשלום לספק</div>' +
-      '<div class="flex gap-2 mb-3">' +
+      '<div class="flex flex-wrap gap-2 mb-3">' +
         '<div class="flex-1"><label class="text-[11px] text-slate-400 font-bold block mb-1">מתאריך</label><input id="rcFrom" type="date" class="w-full p-2 rounded-lg border-2 border-slate-200 outline-none text-sm font-bold focus:border-blue-500"></div>' +
         '<div class="flex-1"><label class="text-[11px] text-slate-400 font-bold block mb-1">עד תאריך</label><input id="rcTo" type="date" class="w-full p-2 rounded-lg border-2 border-slate-200 outline-none text-sm font-bold focus:border-blue-500"></div>' +
       '</div>' +
@@ -27360,7 +27403,12 @@ $('shortCreditOk').addEventListener('click', confirmShortCredit);
 $('shortCreditAmount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmShortCredit(); } });
 $('shortCreditModal').addEventListener('click', (e) => { if (e.target === $('shortCreditModal')) hideShortCreditPrompt(); });
 $('confirmOk').addEventListener('click', () => { const cb = confirmCb; hideConfirm(); if (cb) cb(); });
-$('brandHome').addEventListener('click', () => setView('order'));
+$('brandHome').addEventListener('click', () => setView('home'));
+$('quickReturns').addEventListener('click', () => setView('returns'));
+$('quickReceiving').addEventListener('click', () => setView('receiving'));
+$('workAppOrders').addEventListener('click', () => setView('appOrders'));
+$('workHistory').addEventListener('click', () => setView('history'));
+$('workReceipts').addEventListener('click', () => setView('receiptsHistory'));
 // v313: כל כפתור מוביל תמיד לאותו מסך, בלי תלות במצב הנוכחי
 $('btnAppOrders').addEventListener('click', () => setView('appOrders')); // v318
 $('btnOrdersHistory').addEventListener('click', () => setView('history'));
@@ -28179,7 +28227,7 @@ function renderAnalysis() {
     ));
 }
 
-$('backToOrder').addEventListener('click', () => setView((currentView === 'trash' || currentView === 'health') ? 'settings' : mainMode));
+$('backToOrder').addEventListener('click', () => setView(workBackTarget()));
 $('cartBtn').addEventListener('click', () => { if (mainMode === 'returns') openReturnsSend(); else if (mainMode === 'receiving') receiptFinishFromBar(); else openSendCurrent(); });
 $('promptCancel').addEventListener('click', hidePrompt);
 $('promptOk').addEventListener('click', savePrompt);
@@ -28468,7 +28516,7 @@ $('rsBody').addEventListener('click', e => {
   if (t && t.dataset.role === 'paper-promo-open') { openPaperPromoSheet(t.dataset.id, t.dataset.receipt || null); return; }
   if (!t || t.dataset.role !== 'price-open-review') return;
   hideReceiptSummary(); pendingReceipt = null;
-  currentView = 'receiving'; renderReceiving();
+  showReceivingWork();
   const panel = app.querySelector('[data-price-panel]');
   if (panel) { panel.open = true; panel.scrollIntoView({ block: 'start' }); }
 });
