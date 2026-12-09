@@ -37,12 +37,12 @@ test(s+': actual review-screen rescan after changing a photo rebuilds paper anch
 });
 test(s+': review of fully cached documents after reload continues without a new upload',async()=>{
  const a=runtime(s);await a.scan();const b=runtime(s,{storage:a.storage});b.run('finishReceipt()');b.click('ai-edit-images');
- assert.match(b.node('app').innerHTML,/המשך עם הפענוח השמור/);b.context.fetch=async()=>{throw Error('offline; cached reuse must not touch network')};await b.run('aiRunInvoiceScan()');assert.equal(paperRequests(b),0);assert.equal(b.run('aiScanEvaluation.errors.length'),0);
+ assert.match(b.node('app').innerHTML,/המשך עם הקריאה השמורה/);b.context.fetch=async()=>{throw Error('offline; cached reuse must not touch network')};await b.run('aiRunInvoiceScan()');assert.equal(paperRequests(b),0);assert.equal(b.run('aiScanEvaluation.errors.length'),0);
 });
 
 test(s+': comparison failure retains paper and a later retry renders findings without OCR',async()=>{
  const a=runtime(s);await a.scan();const original=a.run('aiEvaluateInvoiceScan');a.context.aiEvaluateInvoiceScan=()=>{throw Error('comparison failure')};
- a.run('finishReceipt()');assert.equal(raw(a),1);assert.equal(a.run('aiScanEvaluation'),null);assert.match(a.node('app').innerHTML,/הפענוח נשמר/);
+ a.run('finishReceipt()');assert.equal(raw(a),1);assert.equal(a.run('aiScanEvaluation'),null);assert.match(a.node('app').innerHTML,/הקריאה נשמרה/);
  a.context.aiEvaluateInvoiceScan=original;a.click('rc-recon-cancel');a.run('finishReceipt()');assert.match(a.node('app').innerHTML,/חסר 1/);assert.equal(paperRequests(a),1);
 });
 test(s+': a late analyzer response cannot replace a cancelled draft or its new evaluation',async()=>{

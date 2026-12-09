@@ -298,7 +298,7 @@ test('unfinished scan recovers with a clear recapture action after reload', asyn
   const { c, data } = setup();
   c.run("receiptDeliveryCredits=[{id:'credit-1',status:'reading',pages:[],pageCount:1}];saveReceiptDraft()");
   const restored = runtime('yotvata', { data, storage: c.storage });
-  assert.match(restored.run('deliveryCreditsHtml()'), /לא הושלם.*צלם אותו שוב/);
+  assert.match(restored.run('deliveryCreditsHtml()'), /לא הושלמה.*צלם אותו שוב/);
   // v364: the photos are gone, so the only action is a new photo, never a retry without photos.
   assert.match(restored.run('deliveryCreditsHtml()'), /data-role="delivery-credit-retake"[^>]*>צלם את הזיכוי מחדש</);
   assert.doesNotMatch(restored.run('deliveryCreditsHtml()'), /data-role="delivery-credit-read"/);
@@ -397,7 +397,7 @@ test('a credit with a separate document discount is never sent to a retake loop;
   const card = json(c, 'receiptDeliveryCredits[0]');
   assert.equal(card.status, 'error'); assert.equal(card.errorKind, 'discount'); assert.equal(card.paper, null);
   assert.match(card.error, /הנחה כללית/); assert.match(card.error, /צילום נוסף לא יעזור/);
-  assert.match(card.error, /"תעודות".*"התקבל זיכוי מהספק"/);
+  assert.match(card.error, /"תעודות".*"הגיע זיכוי"/);
   assert.doesNotMatch(card.error, /צלם שוב/);
   const html = c.run('deliveryCreditsHtml()');
   assert.match(html, /data-role="delivery-credit-remove" data-id="credit-1" class="[^"]*bg-emerald-600[^"]*">הסר את הזיכוי</, 'removing is the main action');
@@ -407,10 +407,10 @@ test('a credit with a separate document discount is never sent to a retake loop;
   const reloaded = runtime('yotvata', { data, storage: c.storage });
   const after = reloaded.run('deliveryCreditsHtml()');
   assert.match(after, /הנחה כללית/); assert.match(after, />הסר את הזיכוי</);
-  assert.doesNotMatch(after, /delivery-credit-retake|לא הושלם/);
+  assert.doesNotMatch(after, /delivery-credit-retake|לא הושלמה/);
   assert.equal(uploads(reloaded), 0);
   // The advice really leads somewhere: remove, finish with the shortage open, then
-  // "התקבל זיכוי מהספק" on the saved receipt records the amount-only credit.
+  // "הגיע זיכוי" on the saved receipt records the amount-only credit.
   await c.click('delivery-credit-remove', 'credit-1');
   assert.equal(c.run('receiptDeliveryCredits.length'), 0);
   const p = finish(c);
@@ -420,7 +420,7 @@ test('a credit with a separate document discount is never sent to a retake loop;
   assert.ok(saved);
   c.context.savedDiscountReceipt = { ...saved, id: 'rc-1' };
   c.run("receipts=[savedDiscountReceipt];currentView='receiptsHistory';renderReceiptsHistory()");
-  assert.match(c.node('app').innerHTML, /data-role="rc-short-credit" data-id="rc-1"[^>]*>.*התקבל זיכוי מהספק/);
+  assert.match(c.node('app').innerHTML, /data-role="rc-short-credit" data-id="rc-1"[^>]*>.*הגיע זיכוי/);
   await c.click('rc-short-credit', 'rc-1');
   assert.equal(c.node('shortCreditModal').classList.contains('flex'), true);
   c.node('shortCreditAmount').value = '43.80';

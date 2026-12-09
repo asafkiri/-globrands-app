@@ -106,7 +106,7 @@ test('הדוח לתשלום: בלי אימות מרכזת ספק; הבאנרים
   assert.match(html, /ממתין לזיכוי מחודש קודם<\/div><div class="font-black text-2xl mt-1">₪3\.20</);
   assert.deepEqual(buttons(html), ['rc-banana', 'rc-choco', 'rc-october']);
   // הסכום לתשלום לא השתנה: שלושת הזיכויים שמחכים עדיין מופחתים
-  assert.match(html, /פחות זיכויי מבצע פתוחים שמגיעים לכם<\/span><span class="shrink-0">− ₪15\.67</);
+  assert.match(html, /פחות זיכויי מבצע שמחכים<\/span><span class="shrink-0">− ₪15\.67</);
   for (const gone of ['supplierStatementVerifyHtml', 'compareSupplierStatement', 'bulkVerifySupplierCredits', 'bulkDeferSupplierCredits', 'supplierCreditMiniList'])
     assert.equal(c.run('typeof ' + gone), 'undefined', gone);
 });
@@ -135,10 +135,10 @@ test('בלי הפניות לאימות המרכזת שנמחק: כרטיס הז�
   assert.doesNotMatch(html, /באימות מרכזת|id="rcSupplierInc"|data-role="rc-supplier-/);
 });
 
-test('הגרסה עלתה ל-426, כולל הכותרת וה-service worker', () => {
+test('הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/);
-  assert.match(html, /<title>הזמנות יטבתה - v426 זיכוי מבצע<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v426 זיכוי מבצע</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(html, /const APP_VERSION = '427'/);
+  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
 });

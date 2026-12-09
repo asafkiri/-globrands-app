@@ -238,7 +238,7 @@ test(supplier+': the two photo buttons show distinct screens during and after th
    const restored=create({data:plainData(),storage:r.storage});
    restored.run("currentView='receiving';mainMode='receiving';renderReceiving()");
    const recovery=assertManualScreen(restored);
-   assert.match(recovery,/צריך להשלים את פענוח התעודה/);
+   assert.match(recovery,/צריך להשלים את קריאת התעודה/);
    assert.doesNotMatch(recovery,/data-role="rc-quantity-all"/);
    assert.equal(restored.requests.length,0);
   }
@@ -266,7 +266,7 @@ test(supplier+': manual scan failure and an interrupted reload offer photo recov
  const data=plainData();data.paper={ok:false,error:'invalid_model_output'};
  const a=create({data});enterPhotoScreen(a);a.click(photoRole(true));await settleScan();
  assert.equal(a.run('receiptPaperScanState'),'failed');const html=assertManualScreen(a);
- assert.match(html,/צריך להשלים את פענוח התעודה/);assert.doesNotMatch(html,/data-role="rc-quantity-all"/);
+ assert.match(html,/צריך להשלים את קריאת התעודה/);assert.doesNotMatch(html,/data-role="rc-quantity-all"/);
  const repair=supplier==='berman'?'rc-paper-rescan':'rc-photo-repair';assert.ok(html.includes('data-role="'+repair+'"'));
  const b=create({data,storage:a.storage});b.run("currentView='receiving';mainMode='receiving';renderReceiving()");
  assertManualScreen(b);assert.ok(b.node('app').innerHTML.includes('data-role="'+repair+'"'));

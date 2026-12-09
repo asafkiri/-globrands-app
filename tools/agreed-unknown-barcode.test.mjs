@@ -123,7 +123,7 @@ test('1. המקרה מהשטח: כל הקריאות קראו 7290110576660, שא
   const card = strip(cardOf(c));
   assert.match(card, /^מוצר חדש — עוד לא קיים במאגר ברקוד בשורה 7290110576660 כל הקריאות קראו בשורה את הברקוד הזה, ואין במאגר מוצר איתו\. בדוק שזה הברקוד שמודפס בנייר, והוסף את המוצר פעם אחת — השורה תשויך אליו לבד\. את השם הקריאות לא קראו בבירור — כתוב בחלון את השם שעל המוצר\. /);
   assert.match(card, /תעודה מס׳ 407300217891/);
-  assert.match(card, /הפענוח קרא: מעדן פאוץ ונ — ייתכן שהשם שגוי/, 'מה שנקרא בשורה מוצג כמו שהוא, עם הסימון שהשם לא ודאי');
+  assert.match(card, /נקרא: מעדן פאוץ ונ — ייתכן שהשם שגוי/, 'מה שנקרא בשורה מוצג כמו שהוא, עם הסימון שהשם לא ודאי');
   assert.match(card, /הוסף את המוצר למאגר המוצר כבר במאגר — בחר אותו בנייר מודפס ברקוד אחר — הקלד אותו$/);
   assert.doesNotMatch(card, /זה המוצר שמופיע בשורה|כן, זה המוצר|דנונה|פיסטוק|4\.40/);
   const html = cardOf(c);
@@ -299,10 +299,10 @@ test('6. השער (419): "בשורה הזאת יש מוצר שעוד לא קיי
   assert.equal(c.scanCalls, 1);
 });
 
-test('7. הגרסה עלתה ל-426, כולל הכותרת וה-service worker', () => {
+test('7. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/);
-  assert.match(html, /<title>הזמנות יטבתה - v426 זיכוי מבצע<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v426 זיכוי מבצע</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(html, /const APP_VERSION = '427'/);
+  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
 });

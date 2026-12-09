@@ -88,7 +88,7 @@ test('"אישור" רושם בדיוק את מה שהוחזר וסוגר את ה
   assert.equal(r.creditStatus, 'ok');
   assert.equal(json(c, 'returnsBalance().bal'), 0, 'אין חוב זיכוי פתוח');
   c.run('renderReceiptsHistory()');
-  assert.ok(c.run("$('app').innerHTML").includes('<i class="fa-solid fa-circle-check"></i> אומתה'), 'הכרטיס עובר לירוק');
+  assert.ok(c.run("$('app').innerHTML").includes('<i class="fa-solid fa-circle-check"></i> זוכתה'), 'הכרטיס עובר לירוק');
 });
 
 test('אישור זהה לחלוטין להקלדה ידנית של אותו סכום', () => {

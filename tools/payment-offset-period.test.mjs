@@ -28,7 +28,7 @@ test('existing October payment offset reduces September once, including VAT', ()
   assert.equal(combined.netInc, september.netInc + october.netInc);
   const html = c.run("supplierCalculationStepsHtml(receiptRangeData('2026-09-01','2026-09-30'))");
   assert.match(html, /פחות קיזוזים בתשלום/);
-  assert.doesNotMatch(html, /פחות זיכויי מבצע שהתקבלו מהספק/);
+  assert.doesNotMatch(html, /פחות זיכויי מבצע שהגיעו/);
 });
 
 test('supplier credit received in October stays in October', () => {
@@ -65,5 +65,5 @@ test('payment offsets and actual credit notes have separate summary rows', () =>
   assert.equal(d.paymentOffsetEx, 9.55);
   const html = c.run("supplierCalculationStepsHtml(receiptRangeData('2026-09-01','2026-09-30'))");
   assert.match(html, /פחות קיזוזים בתשלום/);
-  assert.match(html, /פחות זיכויי מבצע שהתקבלו מהספק/);
+  assert.match(html, /פחות זיכויי מבצע שהגיעו/);
 });

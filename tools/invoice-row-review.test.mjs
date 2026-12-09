@@ -32,7 +32,7 @@ test('unnumbered source shows amount, page, ordinal, paper text and amounts with
   const view = c.run('receiptPriceAuditHtml()');
   assert.match(view, /תעודה בסך ₪120\.00 לפני מע״מ/);
   assert.match(view, /24 יחידות בתעודה/);
-  assert.match(view, /עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 4 לפי סדר הפענוח — לפני האחרונה/);
+  assert.match(view, /עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 4 לפי סדר הקריאה — לפני האחרונה/);
   assert.match(view, /ייתכן שהשם שגוי/);
   assert.match(view, /צילום העמוד אינו זמין במכשיר/);
   assert.match(view, /המוצר לא ברשימה/);
@@ -43,7 +43,7 @@ test('unnumbered source shows amount, page, ordinal, paper text and amounts with
 
 test('page ordinals restart per page, while actual printed numbers remain distinct', () => {
   const { c } = setup({ twoPages: true });
-  assert.match(c.run('aiSourceRow(1,2).position'), /עמוד 2 מתוך 2 · שורת מוצר 1 מתוך 2 לפי סדר הפענוח/);
+  assert.match(c.run('aiSourceRow(1,2).position'), /עמוד 2 מתוך 2 · שורת מוצר 1 מתוך 2 לפי סדר הקריאה/);
   assert.match(c.run('aiSourceRow(0,0).position'), /שורה מודפסת 1/);
   c.run('aiScanResponse.scan.documents.reverse()');
   assert.match(c.run('aiSourceRow(1,2).title'), /120\.00/);

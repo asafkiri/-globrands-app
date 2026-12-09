@@ -73,12 +73,12 @@ test('התעודה מהשטח: הקיזוז שכבר נשמר סוגר את פו
   assert.deepEqual(json(c, 'receipts[0]'), rc);
 });
 
-test('בלי האקטימל — אותה תעודה נסגרת ומסומנת "אומתה · קיזוז מאושר"', () => {
+test('בלי האקטימל — אותה תעודה נסגרת ומסומנת "תקינה · קיזוז מאושר"', () => {
   const rc = receipt([BANANA, PUNCH, SHOKO], { externalOffsets: structuredClone(FIELD_OFFSETS) });
   const c = load(rc, 'receiptsHistory');
   const html = c.node('app').innerHTML;
   assert.equal(diffBox(html), '');
-  assert.ok(strip(html).includes('אומתה · קיזוז מאושר'));
+  assert.ok(strip(html).includes('תקינה · קיזוז מאושר'));
   assert.ok(strip(html).includes('כל ההפרשים בתעודה הזאת טופלו ✓'));
   assert.deepEqual(state(c), { open: false, short: [], over: [], shortValRaw: 0, overVal: 0, payable: 75.88, bucket: 'done' });
 });
