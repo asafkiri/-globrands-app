@@ -158,7 +158,7 @@ test('1. "התחל בדיקה שורה-שורה" פותח את החלון מיד
   assert.equal(progress(c), 'התעודה עוד נקראת — אפשר להמשיך לסרוק. הרשימה תעלה כאן לבד, ואז אפשר לסיים.');
   assert.equal(modalOpen(c), true); assert.equal(c.run('!!pendingReceipt'), false, 'שום דבר לא נסגר');
   // מאחורי החלון — מסך ההמתנה, עם "המשך לסרוק בינתיים"; בלי מסך הסריקה הישן
-  assert.match(strip(app(c)), /בסיום הפענוח תיפתח לבד הבדיקה שורה-שורה, והטלפון ירטוט\. אפשר כבר לסרוק מוצרים\. המשך לסרוק בינתיים שנה את הבדיקה/);
+  assert.match(strip(app(c)), /כשהקריאה תסתיים, תיפתח לבד הבדיקה שורה-שורה, והטלפון ירטוט\. אפשר כבר לסרוק מוצרים\. המשך לסרוק בינתיים שנה את הבדיקה/);
   assert.doesNotMatch(app(c), /data-role="rc-scan"|rc-count-by-scan|סריקת מוצרים/);
   // "חזרה" סוגר, ו"המשך לסרוק בינתיים" פותח שוב — אותה בדיקה
   c.run('closeReceiptQuantityReview()'); assert.equal(modalOpen(c), false);
@@ -372,7 +372,7 @@ test('6. הקריאה נכשלה: החלון אומר זאת וסורקים הל
   assert.match(rows(c), /data-paper-kind="failed"[\s\S]*data-line-paper="repair"/);
   click(c, { linePaper: 'repair' });
   assert.equal(modalOpen(c), false);
-  assert.match(strip(app(c)), /צריך להשלים את פענוח התעודה[\s\S]*בדוק את צילומי התעודה המשך לסרוק בינתיים/);
+  assert.match(strip(app(c)), /צריך להשלים את קריאת התעודה[\s\S]*בדוק את צילומי התעודה המשך לסרוק בינתיים/);
   // התיקון: "בדוק את צילומי התעודה" מחזיר למסך הצילום, ו"התחל בדיקה שורה-שורה" קורא שוב (כאן: הקריאה חוזרת לעבור) —
   // החלון נפתח שוב עם מה שנסרק, והרשימה עולה לבד
   c.run('yotvataPaperCheck = realCheck');
@@ -519,7 +519,7 @@ test('10. "לא הגיע כלום": שאלה אחת, ואז כל השורות ח
   const release = c.hold();
   c.click('rc-photo-none'); await settle();
   assert.equal(c.run('receiptQuantityIntent'), 'none'); assert.equal(draft(c).quantityIntent, 'none'); assert.equal(modalOpen(c), false);
-  assert.match(strip(app(c)), /בסיום הפענוח תופיע לבד השאלה "לא הגיע כלום\?", והטלפון ירטוט\. אפשר להניח את הטלפון בצד\./);
+  assert.match(strip(app(c)), /כשהקריאה תסתיים, תופיע לבד השאלה "לא הגיע כלום\?", והטלפון ירטוט\. אפשר להניח את הטלפון בצד\./);
   release(); await settle(); await settle();
   assert.equal(c.run('receiptPaperScanState'), 'ok');
   const q = json(c, 'testConfirms');
@@ -621,11 +621,11 @@ test('12. בדיקה שסומנו בה שורות אינה מוחלפת כשהת
   await q.release();
 });
 
-test('13. הגרסה עלתה ל-426, כולל הכותרת וה-service worker; "סריקת מוצרים" אינה נבחרת עוד בשום מסך', () => {
+test('13. הגרסה עלתה ל-427, כולל הכותרת וה-service worker; "סריקת מוצרים" אינה נבחרת עוד בשום מסך', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/);
-  assert.match(html, /<title>הזמנות יטבתה - v426 /); assert.match(html, /id="verBadge"[^>]*>v426 /);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(html, /const APP_VERSION = '427'/);
+  assert.match(html, /<title>הזמנות יטבתה - v427 /); assert.match(html, /id="verBadge"[^>]*>v427 /);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
   assert.doesNotMatch(html, /data-role="rc-count-by-scan"|מעבר לקליטה בסריקת מוצרים<|>התחל קליטת מוצרים</);
 });
 

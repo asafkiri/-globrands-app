@@ -438,7 +438,7 @@ test('reload and cloud restore of reading or failed credits never read; only a n
     assert.equal((html.match(/data-role="delivery-credit-retake"[^>]*>צלם את הזיכוי מחדש</g) || []).length, 2, label);
     assert.doesNotMatch(html, /data-role="delivery-credit-(read|page|gallery)"/, label + ': no retry without photos');
     assert.doesNotMatch(html, /Load failed|נסה שוב</, label);
-    assert.match(html, /לא הושלם.*צלם אותו שוב/, label);
+    assert.match(html, /לא הושלמה.*צלם אותו שוב/, label);
   };
   await check(runtime('yotvata', { data, storage: c.storage }), 'reload');
   const remote = runtime('yotvata', { data });
@@ -450,7 +450,7 @@ test('reload and cloud restore of reading or failed credits never read; only a n
 // v364: after a reload the credit has pages=[] and pageCount 1. The retake's photo
 // then fails to prepare: the card must show that new error, not the reload text.
 test('after a reload, a retake photo that cannot be prepared shows its own error and a working camera', async () => {
-  const LOST = /פענוח הזיכוי לא הושלם והצילום לא נשמר/;
+  const LOST = /קריאת הזיכוי לא הושלמה והצילום לא נשמר/;
   const fakeImages = r => {
     r.run(`aiCompressInvoiceImage = async file => { if (file.fail) throw new Error('decode failed');
       const url = 'data:image/jpeg;base64,' + btoa(file.name);
@@ -826,7 +826,7 @@ test('reload during a credit read: "אסוף את הקריאה" collects it with
 });
 
 test('after a reload, an expired key offers only "צלם את הזיכוי מחדש"; a collection that finds no job keeps the key and "אסוף את הקריאה" — never a full body', async () => {
-  const LOST = /פענוח הזיכוי לא הושלם והצילום לא נשמר/;
+  const LOST = /קריאת הזיכוי לא הושלמה והצילום לא נשמר/;
   const readThenReload = async ({ age = 0 } = {}) => {
     const { c, data, opened } = setup();
     const store = jobStore(data); store.attach(c);

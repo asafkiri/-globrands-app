@@ -37,7 +37,7 @@ function finish(c) {
 
 test('the price warning offers a paper correction directly and keeps catalog editing secondary', () => {
   const { c } = setup(); const html = c.run('receiptPriceAuditHtml()');
-  assert.match(html, /הפענוח שגוי — תקן לפי הנייר/);
+  assert.match(html, /הקריאה שגויה — תקן לפי הנייר/);
   assert.ok(html.indexOf('data-role="paper-row-edit"') < html.indexOf('data-role="edit-prod"'));
   assert.match(html, /<details[^>]*>.*?הנתונים מהנייר נכונים, והמחיר במאגר לא מעודכן/);
 });

@@ -309,7 +309,7 @@ test('7. כשאין שורה שאפשר להשלים כאן — כמו קודם:
   assert.equal(c.run('receiptPaperScanState'), 'ok');
   assert.equal(c.run('receiptPaperGate()'), null, 'אין שער — אין כאן שורה להשלים');
   assert.equal(c.run('currentView'), 'reconcile');
-  assert.match(c.toasts.at(-1), /צריך להשלים את זיהוי המוצרים ובדיקת הפענוח/);
+  assert.match(c.toasts.at(-1), /צריך להשלים את זיהוי המוצרים ובדיקת התעודה/);
   assert.equal(modalOpen(c), false);
   assert.equal(c.run('receiptQuantityIntent'), null, 'הבחירה נמחקה, כמו קודם');
   // חזרה למסך הקליטה אינה קופצת שוב למסך ההשוואה, והבחירה אינה חוזרת מעצמה (אין שער)
@@ -362,7 +362,7 @@ test('9. ההצעות לשורה שלא זוהתה: מחיר זהה וספרות
   assert.equal(guesses().more, 0);
   const html = cardOf(c, 1), text = strip(html);
   assert.match(text, /^איזה מוצר מופיע בשורה\? בדוק בתעודה איזה מוצר מודפס בשורה הזאת, ובחר אותו\./);
-  assert.match(text, /הפענוח קרא: סקי 5% 250 גרם — ייתכן שהשם שגוי/);
+  assert.match(text, /נקרא: סקי 5% 250 גרם — ייתכן שהשם שגוי/);
   assert.match(text, /אולי זה המוצר\? בחר רק אם זה השם שמודפס בשורה שבתעודה: קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה \(₪5\.10\) · הברקוד שנקרא קרוב לשלו · 7290011194246 זה המוצר בחר מוצר מהמאגר או הקלד את הברקוד שמודפס בשורה$/);
   assert.equal(button(html, 'price-pick-product').id, 'cottage');
   assert.match(html, /data-role="price-pick-search"/); assert.match(html, /data-role="ai-manual-paper-barcode"/);
@@ -431,7 +431,7 @@ test('11. "בחר מוצר מהמאגר": חיפוש לפי מילים, ברקו
   c.click('price-pick-search', undefined, { doc: '0', row: '1' });
   assert.equal(json(c, 'pricePickState && [pricePickState.documentIndex, pricePickState.rowIndex, pricePickState.query, pricePickState.chosen]').join(), '0,1,,');
   // החלון: השורה, שדה החיפוש, וההצעה — עוד לפני שהוקלד דבר
-  assert.match(strip(body()), /^תעודה מס׳ 9074000379 · עמוד 1 מתוך 1 · שורה מודפסת 2 הפענוח קרא: סקי 5% 250 גרם — ייתכן שהשם שגוי 6 יח׳ × ₪5\.10 · סכום שורה ₪30\.60 אולי זה המוצר: קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה \(₪5\.10\) · הברקוד שנקרא קרוב לשלו · מק״ט 216962 · 7290011194246 לא זה\? הקלד למעלה חלק מהשם שמודפס בשורה\.$/);
+  assert.match(strip(body()), /^תעודה מס׳ 9074000379 · עמוד 1 מתוך 1 · שורה מודפסת 2 נקרא: סקי 5% 250 גרם — ייתכן שהשם שגוי 6 יח׳ × ₪5\.10 · סכום שורה ₪30\.60 אולי זה המוצר: קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה \(₪5\.10\) · הברקוד שנקרא קרוב לשלו · מק״ט 216962 · 7290011194246 לא זה\? הקלד למעלה חלק מהשם שמודפס בשורה\.$/);
   assert.match(body(), /id="pricePickSearch"[^>]*placeholder="חפש לפי שם, ברקוד או מק״ט"/);
   // מילים בכל סדר, בלי גרש; ספרות מהברקוד; מק״ט; ומה שאינו במאגר
   assert.match(search('250 קוטג'), /^קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה · במאגר ₪5\.10 · מק״ט 216962 · 7290011194246$/);
@@ -474,7 +474,7 @@ test('12. "בטל את הבחירה" מחזיר את השורה בדיוק למ�
   assert.equal(modalOpen(c), true);
   c.run('closeReceiptQuantityReviewByUser()');
   const panel = c.run('receiptPriceAuditHtml()');
-  assert.match(strip(panel), /מוצרים שבחרת מהמאגר \(1\) קוטג׳ 5% 250 גרם עמוד 1 מתוך 1 · שורה מודפסת 2 · הפענוח קרא: סקי 5% 250 גרם בטל את הבחירה/);
+  assert.match(strip(panel), /מוצרים שבחרת מהמאגר \(1\) קוטג׳ 5% 250 גרם עמוד 1 מתוך 1 · שורה מודפסת 2 · נקרא: סקי 5% 250 גרם בטל את הבחירה/);
   tap(c, panel, 'price-pick-undo'); runQueued(c);
   assert.deepEqual(json(c, row), before, 'בדיוק כמו לפני הבחירה');
   assert.equal(c.toasts.at(-1), 'הבחירה בוטלה. השורה חזרה לרשימה — בחר את המוצר מחדש.');
@@ -723,10 +723,10 @@ test('17. בדיקה שכבר התחילה ונבנית מחדש כי המוצר
   assert.equal(e.run('receiptLineNotice'), null); assert.deepEqual(marks(e), ['milk:ok,cottage:,cream:']);
 });
 
-test('18. הגרסה עלתה ל-426, כולל הכותרת וה-service worker', () => {
+test('18. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/);
-  assert.match(html, /<title>הזמנות יטבתה - v426 זיכוי מבצע<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v426 זיכוי מבצע</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(html, /const APP_VERSION = '427'/);
+  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
 });

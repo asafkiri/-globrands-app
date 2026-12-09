@@ -325,7 +325,7 @@ test('5. בלי לפתוח: מסך ההשוואה אומר מה הבעיה, עם
   const summary = r.run(`$('rsBody').innerHTML`);
   assert.match(summary, /<div class="font-black">בתעודה קיים מבצע שלא קיים במערכת<\/div><div class="mt-2"><div class="text-sm font-black text-slate-800">ממרח אבוקדו 200<\/div><div data-paper-promo="avocado" class="mt-1\.5 /);
   assert.match(summary, COMPACT);
-  assert.match(summary, /נשמר עם הפרשים — התעודה תסומן כפתוחה עד שתתוקן/);
+  assert.match(summary, /יש הפרשים — התעודה תישאר פתוחה/);
   assert.deepEqual(json(r, `[pendingReceipt.status, pendingReceipt.lines.find(l => l.productId === 'avocado').promoPct]`), ['open', 0]);
   // "פתח מבצע" מחלון הסיכום: החלון של המבצע מעליו; אחרי השמירה הסיכום נסגר, וההשוואה חוזרת לתוצאות — עכשיו "הכול תואם"
   r.events.get('rsBody:click')({ target: { closest: () => ({ dataset: { role: 'paper-promo-open', id: 'avocado' } }) } });
@@ -337,14 +337,14 @@ test('5. בלי לפתוח: מסך ההשוואה אומר מה הבעיה, עם
   assert.equal(r.toasts.at(-1), 'המבצע נפתח: ממרח אבוקדו 200 · 40% ✓');
   const after = app(r);
   assert.doesNotMatch(after, /data-paper-promo|paper-promo-open|המשך בלי לפתוח/);
-  assert.match(after, /הכול תואם — לא נמצאו חוסר, עודף או בעיית מחיר\/מבצע\./);
+  assert.match(after, /הכול תואם ✓/);
   assert.match(after, /<span role="status" aria-live="polite">המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר<\/span>/);
   assert.match(strip(after), /תעודת הספק ₪249\.44 סכום הפריטים שנסרקו ₪249\.44 מאוזן ✓/);
   r.click('ai-apply'); await settle();
   assert.equal(summaryShown(r), true);
   assert.deepEqual(json(r, `[pendingReceipt.status, pendingReceipt.lines.find(l => l.productId === 'avocado')]`),
     ['ok', { productId: 'avocado', name: 'ממרח אבוקדו 200', barcode: '7290000000039', qty: 8, unitPrice: 7.13375, basePrice: 11.89, lineTotal: 57.07, promoPct: 40 }]);
-  assert.doesNotMatch(r.run(`$('rsBody').innerHTML`), /data-paper-promo|נשמר עם הפרשים/);
+  assert.doesNotMatch(r.run(`$('rsBody').innerHTML`), /data-paper-promo|יש הפרשים — התעודה תישאר פתוחה/);
 
   // ממסך ההשוואה עצמו, לפני ההחלה: גם סרגל הסכומים מתאזן מיד (השורה שנבנתה במחיר המלא מקבלת את מחיר המבצע)
   const b = await note();
@@ -422,7 +422,7 @@ test('6. התעודה השמורה: כתוב על המוצר, עם "פתח מב�
   assert.match(card(r, rc.id), /^<details data-receipt-card="[^"]+" class=/, 'לזמן קצר בלבד');
   // הכרטיס אחרי: אומתה, השורה מראה את המבצע (תצוגה), והקופסה הסגולה מאשרת
   const done = card(r, rc.id);
-  assert.match(done, /<i class="fa-solid fa-circle-check"><\/i> אומתה<\/span>/);
+  assert.match(done, /<i class="fa-solid fa-circle-check"><\/i> תקינה<\/span>/);
   assert.match(done, /data-plain-status="balanced">נקלטה ומאוזנת ✓<\/div>/);
   assert.match(done, /<div class="text-sm font-bold text-slate-700 truncate">ממרח אבוקדו 200<\/div><div class="text-\[11px\] text-slate-400">8 × ₪7\.13375 · מבצע 40%<\/div>/);
   assert.match(done, /<div class="font-black mt-1 text-emerald-700">• ממרח אבוקדו 200 — מבצע 40%: המחיר בנייר תואם למבצע ✓<\/div>/);
@@ -591,7 +591,7 @@ test('10. טלפון שהקליטה אינה שלו כרגע (נמשכת בטל�
   assert.equal(r.run('rcStep'), 'ai');
   // מה שעל המסך כבר רואה את המבצע
   assert.doesNotMatch(app(r), /data-paper-promo|paper-promo-open/);
-  assert.match(app(r), /הכול תואם — לא נמצאו חוסר, עודף או בעיית מחיר\/מבצע\./);
+  assert.match(app(r), /הכול תואם ✓/);
   assert.equal(r.toasts.at(-1), 'המבצע נפתח: ממרח אבוקדו 200 · 40% ✓');
 });
 
@@ -620,12 +620,12 @@ test('11. הרשימה אינה מריצה את בדיקת המחירים המל
   assert.equal(r.run('auditCalls'), 3);
 });
 
-test('12. הגרסה עלתה ל-426, כולל ה-service worker; החלון החדש בדף, מעל חלון הבדיקה ומתחת לחיווי השמירה', () => {
+test('12. הגרסה עלתה ל-427, כולל ה-service worker; החלון החדש בדף, מעל חלון הבדיקה ומתחת לחיווי השמירה', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/);
-  assert.match(html, /<title>הזמנות יטבתה - v426 זיכוי מבצע<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v426 זיכוי מבצע</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(html, /const APP_VERSION = '427'/);
+  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
   assert.match(html, /<div id="paperPromoModal" role="dialog" aria-modal="true" aria-label="פתיחת מבצע מהתעודה" class="hidden fixed inset-0 bg-slate-900\/60 backdrop-blur-sm items-center justify-center p-4 z-\[90\]" dir="rtl">/);
   assert.match(html, /<div id="receiptQuantityModal"[^>]* z-\[70\]"/); assert.match(html, /cloudBusyEl\.className = 'fixed inset-0 bg-black\/40 z-\[100\]/);
 });

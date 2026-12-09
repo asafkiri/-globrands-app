@@ -75,26 +75,26 @@ test('רשימת התעודות בדוח מציגה את החזרה ביום ה�
   assert.doesNotMatch(sameHtml, /נשלחה/);
 });
 
-test('כותרת הדוח אומרת שהחזרות לפי יום אימות הזיכוי, והכרטיס מציין את יום הזיכוי כשהוא שונה מתאריך התעודה', () => {
+test('כותרת הדוח סופרת קליטות וחזרות, והכרטיס מציין את יום הזיכוי כשהוא שונה מתאריך התעודה', () => {
   const c = setup([ret()]);
   c.run("promoHistoryReady = true; promoHistoryLoaded.archive = true; promoHistoryError = '';");
   c.node('rcFrom').value = '2026-11-01'; c.node('rcTo').value = '2026-11-30';
   c.run('calcReceiptRange()');
-  assert.match(c.node('rcRangeResult').innerHTML, /0 תעודות קליטה · 1 תעודות חזרה <span class="text-slate-400">\(לפי יום אימות הזיכוי\)<\/span>/);
+  assert.match(c.node('rcRangeResult').innerHTML, />0 קליטות · חזרה אחת<\/div>/);
   const box = c.run("docDateEditorInnerHtml('return', returns[0])");
   assert.match(box, new RegExp('תאריך התעודה: <b class="text-slate-700">' + he('2026-10-31') + '</b>'));
   assert.match(box, new RegExp('\\(בדוח: ' + he('2026-11-01') + ' — יום הזיכוי\\)'));
   c.run("receiptDateEdit = { kind: 'return', id: 'ret' }");
-  assert.match(c.run("docDateEditorInnerHtml('return', returns[0])"), /חזרה שאומתה נכללת בדוח התשלום לפי יום אימות הזיכוי, כמו בחשבונית הספק; תאריך שנשמר כאן אחרי האימות גובר עליו/);
+  assert.match(c.run("docDateEditorInnerHtml('return', returns[0])"), /חזרה נכנסת לדוח ביום שהזיכוי הגיע \(עד אז — לפי התאריך הזה\)\. תאריך שתשמור כאן אחרי הזיכוי יקבע במקומו/);
   const same = setup([ret({ creditedAt: at('2026-10-31T21:00:00') })]);
   assert.doesNotMatch(same.run("docDateEditorInnerHtml('return', returns[0])"), /בדוח:/);
   same.run("receiptDateEdit = { kind: 'receipt', id: 'rc' }");
-  assert.match(same.run("docDateEditorInnerHtml('receipt', { id: 'rc', timestamp: " + at('2026-10-31T10:00:00') + " })"), /התאריך קובע באיזה דוח תשלום התעודה נכללת ולפי איזה יום נבדקים המבצעים/);
+  assert.match(same.run("docDateEditorInnerHtml('receipt', { id: 'rc', timestamp: " + at('2026-10-31T10:00:00') + " })"), /התאריך קובע באיזה דוח התעודה ואיזה מבצעים חלים עליה/);
 });
 
 test('הגרסה עלתה (406 ומעלה), כולל ה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/); // גרסה 426: זיכוי מבצע
+  assert.match(html, /const APP_VERSION = '427'/); // גרסה 427: פשוט יותר
   assert.match(html, /APP_VERSION_LABEL = 'v' \+ APP_VERSION \+ '_line_clear'/);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
 });

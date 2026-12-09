@@ -64,7 +64,7 @@ test('the field case: 6 × 16.13 = 96.78 against a gross of 96.18 — no one-tap
   assert.match(h, /בדוק את הכמות מול הנייר/); // v398: the card title says what to check
   assert.doesNotMatch(h, /data-role="price-confirm-values"|כן, הכמות והמחיר נכונים לפי הנייר/);
   assert.equal(h.split(GROSS_HOLD).length - 1, 1, 'exactly one reason line');
-  assert.match(h, /data-role="paper-row-edit"[^>]*>הפענוח שגוי — תקן לפי הנייר<\/button>/);
+  assert.match(h, /data-role="paper-row-edit"[^>]*>הקריאה שגויה — תקן לפי הנייר<\/button>/);
   assert.doesNotMatch(h, /הסריקות לא הסכימו על נתוני השורה\. בדוק ואשר/, 'no "approve" wording without an approve button');
   assert.deepEqual(pending(c), [0]);
   // The token path refuses too: a valid token of the current row cannot approve it.

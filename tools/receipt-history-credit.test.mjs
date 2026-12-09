@@ -15,7 +15,7 @@ const json = (c, expression) => JSON.parse(c.run('JSON.stringify(' + expression 
 // (ends with the paper line), the violet price-findings box (v370: only when the
 // scan found a price or promotion issue), the collapsed scan details, then the
 // credit box and its buttons.
-const DIFF = 'הפרשים מול התעודה', AI_BOX = 'bg-violet-50 border border-violet-200', DETAILS = 'פרטי פענוח התעודה', CREDIT = 'fa-file-invoice-dollar"></i> ', DATE = 'תאריך התעודה';
+const DIFF = 'הפרשים מול התעודה', AI_BOX = 'bg-violet-50 border border-violet-200', DETAILS = 'פרטי הסריקה', CREDIT = 'fa-file-invoice-dollar"></i> ', DATE = 'תאריך התעודה';
 function section(html, from, to) {
   const i = html.indexOf(from);
   if (i < 0) return '';
@@ -83,12 +83,12 @@ test('the field receipt: only the uncredited cheese is an open discrepancy; the 
   // v370: no violet box — the scan found no price issue, and its quantity findings only repeat the card.
   assert.equal(aiBox(html), '');
   const details = scanDetails(html);
-  assert.ok(details.startsWith('פרטי פענוח התעודה פוענח ואושר בסריקת AI ✓ · סכום התעודות והיחידות אומתו בדיוק; התמונות לא נשמרו. ממצאי הכמות שנשמרו בסריקה: חסר 12 × גבינה לבנה 500 · חסר 10 × מוקה שקית (מארז) · חסר 2 × ארגז פלסטיק 400*300'), details);
-  assert.match(html, /<details [^>]*><summary [^>]*>פרטי פענוח התעודה<\/summary>/, 'the record is one tap away, collapsed');
+  assert.ok(details.startsWith('פרטי הסריקה נקרא בסריקה ✓ · הסכום והיחידות תואמים ממצאי הכמות שנשמרו בסריקה: חסר 12 × גבינה לבנה 500 · חסר 10 × מוקה שקית (מארז) · חסר 2 × ארגז פלסטיק 400*300'), details);
+  assert.match(html, /<details [^>]*><summary [^>]*>פרטי הסריקה<\/summary>/, 'the record is one tap away, collapsed');
   const credit = creditBox(html);
-  assert.ok(credit.startsWith('זיכוי חלקי מהספק — נותר חוב ₪100.44 זיכוי מס׳ 407300217606 · 25.9.2026 ₪155.50 כיסה: 2 × ארגז פלסטיק 400*300 · ₪30.20 · 10 × מוקה שקית (מארז) · ₪125.30'), credit);
-  assert.ok(credit.includes('החוסר המקורי (₪255.94) נשמר בתעודה ובממצאי הסריקה; מה שהזיכוי כיסה אינו מוצג עוד כהפרש פתוח'), credit);
-  assert.ok(credit.includes('התקבל זיכוי מהספק (נותר ₪100.44)'), credit);
+  assert.ok(credit.startsWith('זיכוי חלקי — חסר עוד ₪100.44 זיכוי מס׳ 407300217606 · 25.9.2026 ₪155.50 כיסה: 2 × ארגז פלסטיק 400*300 · ₪30.20 · 10 × מוקה שקית (מארז) · ₪125.30'), credit);
+  assert.ok(credit.includes('החוסר המקורי: ₪255.94'), credit);
+  assert.ok(credit.includes('הגיע זיכוי (נשאר ₪100.44)'), credit);
   assert.match(html, /הפרש פתוח/);
   // The money is untouched: the paper minus the original shortage, once.
   assert.deepEqual(money(c), { shortValRaw: 255.94, shortVal: 100.44, shortCreditEx: 155.5, shortFullyCredited: false, open: true, deliveryCreditMismatch: false, payable: 1685.3, bucket: 'attention', balance: 100.44 });
@@ -115,7 +115,7 @@ test('a credit for part of a product leaves the rest open, in the rows and in th
   assert.ok(diff.includes('חסר: ארגז פלסטיק 400*300 חויב בתעודה 2 · נסרק בפועל 0 · חסר 2 יח׳ · ₪30.20') && diff.includes('חסר: גבינה לבנה 500 חויב בתעודה 12 · נסרק בפועל 0 · חסר 12 יח׳ · ₪100.44'), diff);
   assert.deepEqual(offsetButtons(html), ['crate', 'cheese', 'mocha']);
   assert.equal(aiBox(html), '');
-  assert.ok(creditBox(html).includes('נותר חוב ₪193.29 זיכוי מס׳ 407300217606 · 25.9.2026 ₪62.65 כיסה: 5 × מוקה שקית (מארז) · ₪62.65'));
+  assert.ok(creditBox(html).includes('חסר עוד ₪193.29 זיכוי מס׳ 407300217606 · 25.9.2026 ₪62.65 כיסה: 5 × מוקה שקית (מארז) · ₪62.65'));
   assert.equal(money(c).payable, 1685.3);
   assert.equal(money(c).shortVal, 193.29);
 });
@@ -125,7 +125,7 @@ test('a legacy amount-only credit binds to no product, so every shortage row sta
   assert.deepEqual(offsetButtons(html), ['crate', 'cheese', 'mocha']);
   assert.equal(aiBox(html), '');
   const credit = creditBox(html);
-  assert.ok(credit.startsWith('זיכוי חלקי מהספק — נותר חוב ₪100.44 זיכוי 25.9.2026 ₪155.50 החוסר המקורי (₪255.94) נשמר בתעודה; הסכום שכוסה בזיכוי לא יקוזז מול תעודה עתידית.'), credit);
+  assert.ok(credit.startsWith('זיכוי חלקי — חסר עוד ₪100.44 זיכוי 25.9.2026 ₪155.50 החוסר המקורי: ₪255.94'), credit);
   assert.ok(!credit.includes('כיסה:'), credit);
   assert.equal(money(c).payable, 1685.3);
 });
@@ -136,10 +136,10 @@ test('a credit that no longer matches the missing products covers nothing and hi
   assert.deepEqual(offsetButtons(html), ['crate', 'cheese', 'mocha']);
   assert.equal(aiBox(html), '');
   const credit = creditBox(html);
-  assert.ok(credit.startsWith('פרטי החוסר השתנו — יש לבדוק שוב את הזיכוי המצורף'), credit);
+  assert.ok(credit.startsWith('החוסר השתנה — לבדוק שוב את הזיכוי'), credit);
   assert.ok(credit.includes('אינו תואם לחוסר: 2 × חלב 1 ליטר · ₪30.20 · 10 × מוקה שקית (מארז) · ₪125.30'), credit);
   assert.ok(!credit.includes('כיסה:'), 'a rejected credit never claims to have covered anything');
-  assert.ok(credit.includes('הזיכוי שאינו תואם למוצרים ולכמויות החסרים אינו סוגר חוסר אחר.'), credit);
+  assert.ok(credit.includes('הזיכוי לא תואם לחוסר.'), credit);
   assert.equal(money(c).deliveryCreditMismatch, true);
   assert.equal(money(c).shortVal, 255.94);
 });
@@ -165,10 +165,10 @@ test('the receipt stays open for another reason while every missing unit is cred
   assert.deepEqual(offsetButtons(html), []);
   // v370: the violet box exists only for the price finding, and lists only it.
   const ai = aiBox(html);
-  assert.equal(ai, 'פוענח ואושר בסריקת AI סכום התעודות והיחידות אומתו בדיוק; התמונות לא נשמרו. • חלב 1 ליטר — מחיר בנייר ₪5.50 במקום ₪5.00');
+  assert.equal(ai, 'בדיקת מחירים בסריקה • חלב 1 ליטר — מחיר בנייר ₪5.50 במקום ₪5.00');
   const details = scanDetails(html);
-  assert.ok(details.startsWith('פרטי פענוח התעודה ממצאי הכמות שנשמרו בסריקה: חסר 12 ×'), details);
-  assert.ok(!details.includes('פוענח ואושר'), 'the verification line is not repeated under the price box');
+  assert.ok(details.startsWith('פרטי הסריקה ממצאי הכמות שנשמרו בסריקה: חסר 12 ×'), details);
+  assert.ok(!details.includes('נקרא בסריקה'), 'the verification line is not repeated under the price box');
   assert.deepEqual([money(c).shortVal, money(c).open, money(c).payable], [0, true, 1685.3]);
 });
 
@@ -178,7 +178,7 @@ test('a credit that covers every missing product closes the card: no discrepancy
   assert.deepEqual(offsetButtons(html), []);
   assert.equal(aiBox(html), '');
   assert.ok(scanDetails(html).includes('ממצאי הכמות שנשמרו בסריקה: חסר 12 × גבינה לבנה 500 · חסר 10 × מוקה שקית (מארז) · חסר 2 × ארגז פלסטיק 400*300'), scanDetails(html));
-  assert.match(html, /אומתה · החוסר נסגר בזיכוי/);
+  assert.match(html, /תקינה · החוסר נסגר בזיכוי/);
   const credit = creditBox(html);
   assert.ok(credit.startsWith('החוסר נסגר בזיכוי מהספק ✓ זיכוי מס׳ 407300217606 · 25.9.2026 ₪255.94 כיסה: 2 × ארגז'), credit);
   assert.ok(!html.includes('data-role="rc-short-credit"'), 'nothing left to credit');
@@ -192,7 +192,7 @@ test('all units credited below the paper price: the money remainder is a row wit
   assert.ok(diff.startsWith('הפרשים מול התעודה יתרה ללא זיכוי: גבינה לבנה 500 כל היחידות בזיכוי · ₪4.44 תעודת ספק'), diff);
   assert.deepEqual(offsetButtons(html), []);
   assert.equal(aiBox(html), '');
-  assert.ok(creditBox(html).startsWith('זיכוי חלקי מהספק — נותר חוב ₪4.44'));
+  assert.ok(creditBox(html).startsWith('זיכוי חלקי — חסר עוד ₪4.44'));
   assert.deepEqual(json(c, 'receiptOffsets(receipts[0])'), []);
   assert.equal(money(c).shortVal, 4.44);
   assert.equal(money(c).open, true);
@@ -245,7 +245,7 @@ test('a credit that pays less per unit than the paper: the open row and the find
   const { c, html } = render(receipt({ shortCreditNotes: [driverCredit([cheap])] }));
   const diff = diffBox(html);
   assert.ok(diff.includes('חסר: מוקה שקית (מארז) 5 יח׳ · ₪75.30'), diff);
-  assert.ok(creditBox(html).startsWith('זיכוי חלקי מהספק — נותר חוב ₪205.94'), creditBox(html));
+  assert.ok(creditBox(html).startsWith('זיכוי חלקי — חסר עוד ₪205.94'), creditBox(html));
   assert.equal(money(c).shortVal, 205.94);
   // The unit price on the paper is still what the offsets engine trades on.
   assert.deepEqual(json(c, "findOpenOffsetSide('rc-1','mocha','short')").value, 62.65);
@@ -257,7 +257,7 @@ test('a positive amount gap on a fully credited receipt is listed once, as the g
   const { c, html } = render(rc);
   const diff = diffBox(html);
   assert.ok(diff.includes('מכוסה בזיכוי ✓'), diff);
-  assert.equal((diff.match(/פער סכום שטרם שויך/g) || []).length, 1, diff);
+  assert.equal((diff.match(/פער בסכום/g) || []).length, 1, diff);
   assert.ok(!diff.includes('יתרה ללא זיכוי') && !diff.includes('חסר:'), diff);
   assert.deepEqual([money(c).shortValRaw, money(c).shortVal, money(c).open], [258.94, 3, true]);
 });
@@ -267,8 +267,8 @@ test('a receipt without an AI audit does not claim its findings keep the shortag
   assert.equal(aiBox(html), '');
   assert.ok(!html.includes(DETAILS), 'nothing was scanned, so there are no scan details');
   const credit = creditBox(html);
-  assert.ok(credit.includes('נשמר בתעודה; מה שהזיכוי כיסה אינו מוצג עוד כהפרש פתוח'), credit);
-  assert.ok(!credit.includes('ובממצאי הסריקה'), credit);
+  assert.ok(credit.includes('החוסר המקורי: ₪255.94'), credit);
+  assert.ok(!credit.includes('הסריקה'), credit);
 });
 
 test('the edit screen re-checks the credit against the lines as the worker changes them', () => {

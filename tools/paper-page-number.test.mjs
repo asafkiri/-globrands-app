@@ -95,7 +95,7 @@ function reopened(c) {
 }
 const positions = c => json(c, '[0, 1, 2, 3, 4, 5].map(i => aiSourceRow(0, i).position)');
 const cardOf = (c, rowIndex) => strip(c.run(`(() => { const a = receiptPriceAudit(), row = a.rows.find(x => x.documentIndex === 0 && x.rowIndex === ${rowIndex}); return priceAuditActionCardHtml(row, receiptPaperPromoMap(a)); })()`));
-const ORDER = ' לפי סדר הפענוח';
+const ORDER = ' לפי סדר הקריאה';
 
 // The field case: rows 1–3 in the top part of the photo, rows 4–6 in the bottom part.
 const FIELD_PAGES = [1, 1, 1, 2, 2, 2];
@@ -108,7 +108,7 @@ test('1. the field case: one photo split into two parts is "עמוד 1 מתוך 
   assert.deepEqual(positions(c), ONE_PAGE);
   // The card the owner saw: the field row's place on the paper, and the photo is the photo's (the part the row is in)
   const card = cardOf(c, 2);
-  assert.match(card, /איפה לבדוק\? תעודה מס׳ 407300217891 סכום לפני מע״מ: ₪399\.94 · 64 יחידות בתעודה · תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הפענוח הפענוח קרא:/);
+  assert.match(card, /איפה לבדוק\? תעודה מס׳ 407300217891 סכום לפני מע״מ: ₪399\.94 · 64 יחידות בתעודה · תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הקריאה נקרא:/);
   assert.doesNotMatch(card, /מתוך 2/);
   assert.match(c.run('aiSourceRowHtml(0, 2)'), /alt="צילום תעודה מס׳ 407300217891 — עמוד 1"/);
   assert.equal(c.run('aiBarcodeSuggestionPage({ documentIndex: 0, sourcePage: aiSourceRow(0, 4).page }).page.dataUrl'), 'data:image/jpeg;base64,UEFSVA1', 'row 5 is in the bottom part');
@@ -127,7 +127,7 @@ test('2. after the phone closed and reopened, the same numbering comes from the 
   assert.deepEqual(json(again, '[aiScanDocuments[0].restoredPageCount, aiScanResponse.perDocument[0].cropReasons, aiScanResponse.perDocument[0].photoQuality.map(q => q.splitPart + "/" + q.splitParts)]'),
     [2, ['split', 'split'], ['1/2', '2/2']]);
   assert.deepEqual(positions(again), ONE_PAGE);
-  assert.match(cardOf(again, 2), /תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הפענוח הפענוח קרא:/);
+  assert.match(cardOf(again, 2), /תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הקריאה נקרא:/);
   assert.equal(again.run('aiPaperPageCount(0)'), 1);
 });
 
@@ -153,7 +153,7 @@ test('4. a photo after a split one is the next page: "עמוד 2 מתוך 2", on
   assert.deepEqual(positions(c), [
     'עמוד 1 מתוך 2 · שורת מוצר 1 מתוך 4' + ORDER, 'עמוד 1 מתוך 2 · שורת מוצר 2 מתוך 4' + ORDER, 'עמוד 1 מתוך 2 · שורת מוצר 3 מתוך 4' + ORDER + ' — לפני האחרונה',
     'עמוד 1 מתוך 2 · שורת מוצר 4 מתוך 4' + ORDER, 'עמוד 2 מתוך 2 · שורת מוצר 1 מתוך 2' + ORDER, 'עמוד 2 מתוך 2 · שורת מוצר 2 מתוך 2' + ORDER]);
-  assert.match(cardOf(c, 2), /עמוד 1 מתוך 2 · שורת מוצר 3 מתוך 4 לפי סדר הפענוח/);
+  assert.match(cardOf(c, 2), /עמוד 1 מתוך 2 · שורת מוצר 3 מתוך 4 לפי סדר הקריאה/);
   assert.match(strip(c.run('yotvataPhotoGateHtml()')), /חלק 1 מתוך 2 ✓ × חלק 2 מתוך 2 ✓ × עמוד 2 ✓/);
   assert.equal(c.run('aiPaperPageCount(0)'), 2);
   assert.deepEqual(json(c, '[0, 1, 2].map(i => aiPageLabel(aiScanDocuments[0].pages[i], i, 0))'), ['חלק 1 מתוך 2', 'חלק 2 מתוך 2', 'עמוד 2']);

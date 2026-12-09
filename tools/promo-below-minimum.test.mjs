@@ -258,7 +258,7 @@ test('5. כרטיס התעודה השמורה: "מבצע 15%" על השורה, �
   history(r, [rc, legacy]);
   for (const id of [rc.id, 'rc-419']) {
     const c = card(r, id);
-    assert.match(c, /<i class="fa-solid fa-circle-check"><\/i> אומתה<\/span>/, id);
+    assert.match(c, /<i class="fa-solid fa-circle-check"><\/i> תקינה<\/span>/, id);
     assert.match(c, /data-plain-status="balanced">נקלטה ומאוזנת ✓<\/div>/, id);
     assert.match(c, /<div class="text-sm font-bold text-slate-700 truncate">משקה מוקה 1 ליטר<\/div><div class="text-\[11px\] text-slate-400">6 × ₪7\.53167 · מבצע 15%<\/div>/, id);
     assert.doesNotMatch(c, /תקן הפרשים|data-plain-action|data-paper-promo|מחיר שונה: /, id);
@@ -386,7 +386,7 @@ test('9. מסך ההשוואה כשנפתח בלי ההחלה האוטומטית
   assert.equal(r.run('reconcileIsBalanced()'), true);
   const screen = strip(app(r));
   assert.match(screen, /תעודת הספק ₪192\.43 סכום הפריטים שנסרקו ₪192\.43 מאוזן ✓/);
-  assert.match(screen, /הכול תואם — לא נמצאו חוסר, עודף או בעיית מחיר\/מבצע\./);
+  assert.match(screen, /הכול תואם ✓/);
   assert.match(app(r), /<button data-role="ai-apply"[^>]*><i class="fa-solid fa-check"><\/i> הכול תואם — המשך<\/button>/);
   assert.doesNotMatch(screen, /עודף ₪|אלה אכן הבעיות/);
   // אותה השוואה שנשמרה בטיוטה ונפתחת שוב נשארת "לא נגעו בה" (393): השורות שנבנות מחדש זהות לשמורות
@@ -479,10 +479,10 @@ test('10. מסך התוצאות אומר מה באמת נמצא: פער מחיר
   assert.deepEqual([only(['price']), only(['price', 'promo_missing', 'printed_promo']), only(['price', 'shortage']), only(['surplus']), only(['printed_promo']), only([])], [1, 2, 0, 0, 0, 0]);
 });
 
-test('11. הגרסה עלתה ל-426, כולל הכותרת וה-service worker', () => {
+test('11. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '426'/);
-  assert.match(html, /<title>הזמנות יטבתה - v426 זיכוי מבצע<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v426 זיכוי מבצע</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v426/);
+  assert.match(html, /const APP_VERSION = '427'/);
+  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
 });

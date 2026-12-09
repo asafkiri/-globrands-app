@@ -64,7 +64,7 @@ test('automatic trash recovery restores August credit once and keeps it out of c
   const n=c.commits.length;
   await c.run('promoAutoCleanup(true)'); assert.equal(c.commits.length,n);
   const html=c.run('supplierPaymentModeCardsHtml(receiptRangeData("2026-08-01","2026-08-31"))');
-  assert.match(html,/כולל זיכוי צפוי במרכזת/); assert.doesNotMatch(html,/אין זיכויי מבצע פתוחים/);
+  assert.match(html,/הורדה הנחת סוף חודש ₪10\.64 לפני מע״מ/); assert.doesNotMatch(html,/בלי הזיכוי שמחכה/);
 });
 
 test('August quantities use existing per-line rounding (48 units, 85.14 before VAT)',async()=>{
@@ -148,7 +148,7 @@ test('archive load/read failure shows a waiting message instead of a misleading 
   await c.run('promoAutoCleanup()');
   c.run("currentView='receiptsHistory'; document.getElementById('rcFrom').value='2026-08-01'; document.getElementById('rcTo').value='2026-08-31';");
   const n=c.callbacks.length; c.run('calcReceiptRange(false)');
-  assert.match(c.node('rcRangeResult').innerHTML,/היסטוריית המבצעים טרם נטענה/);
+  assert.match(c.node('rcRangeResult').innerHTML,/המבצעים לא נטענו/);
   assert.equal(c.callbacks.length,n);
 });
 

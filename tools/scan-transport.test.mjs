@@ -97,7 +97,7 @@ test('v148: every automatic retry collects by key, never re-uploads; after the l
   assert.deepEqual(s.kinds(), ['health', 'full', 'resume', 'resume']);
   assert.equal(s.keys().size, 1);
   assert.equal(c.run('receiptPaperScanState'), 'failed');
-  assert.match(problems(c), /אין חיבור יציב לשירות הפענוח\. הקריאה ממשיכה בשרת/);
+  assert.match(problems(c), /אין חיבור יציב לשירות הקריאה\. הקריאה ממשיכה בשרת/);
   assert.doesNotMatch(problems(c), /Load failed/);
   assert.equal(c.run('aiScanCutKeys.size'), 1);
 });
@@ -174,7 +174,7 @@ test('v147: a network failure is sent once; retrying the same photo first asks t
   await c.run('yotvataStartPaperScan()');
   assert.deepEqual(s.kinds(), ['health', 'full'], 'no automatic paid re-send without scanResume');
   assert.equal(c.run('receiptPaperScanState'), 'failed');
-  assert.match(problems(c), /אין חיבור יציב לשירות הפענוח\. בדוק שיש קליטה ונסה שוב\./);
+  assert.match(problems(c), /אין חיבור יציב לשירות הקריאה\. בדוק שיש קליטה ונסה שוב\./);
   assert.doesNotMatch(problems(c), /Load failed|ניסיונות/);
   assert.equal(c.run('aiScanCutKeys.size'), 1, 'the key of the cut read is remembered');
   await c.run('yotvataStartPaperScan()');
@@ -222,7 +222,7 @@ test('a non-JSON 502 is a service answer: no resume, no retry, nothing remembere
   await c.run('yotvataStartPaperScan()');
   assert.deepEqual(s.kinds(), ['health', 'full']);
   assert.equal(c.run('receiptPaperScanState'), 'failed');
-  assert.match(problems(c), /שירות הפענוח לא הצליח לענות כרגע/);
+  assert.match(problems(c), /שירות הקריאה לא ענה כרגע/);
   assert.doesNotMatch(problems(c), /html|Bad Gateway|ניסיונות/i);
   assert.equal(c.run('aiScanCutKeys.size'), 0);
   await c.run('yotvataStartPaperScan()');
@@ -235,7 +235,7 @@ test('existing service error mappings survive the new transport', async () => {
   const cases = [
     [{ ok: false, error: 'rate_limited' }, 429, /יותר מדי ניסיונות/, true],
     [{ ok: false, error: 'client_update_required', message: 'רענן עכשיו.' }, 409, /רענן עכשיו/, true],
-    [{ ok: false, error: 'incomplete_model_output' }, 200, /לא החזיר פענוח מלא/, false],
+    [{ ok: false, error: 'incomplete_model_output' }, 200, /לא נקראה עד הסוף/, false],
     [{ ok: false, error: 'anchor_pre_discount', message: 'הסכום שהוקלד הוא לפני הנחה.' }, 200, /לפני הנחה/, false]
   ];
   for (const [payload, status, message, fatal] of cases) {
@@ -336,7 +336,7 @@ test('warm-up retries the free GET, and a dead connection is explained in Hebrew
     await c.run('yotvataStartPaperScan()');
     assert.deepEqual(s.kinds(), ['health', 'health', 'health'], 'no paid upload without a working connection');
     assert.equal(c.run('receiptPaperScanState'), 'failed');
-    assert.match(problems(c), /שירות הפענוח לא זמין כרגע\. בדוק שיש קליטה ונסה שוב\./);
+    assert.match(problems(c), /שירות הקריאה לא זמין כרגע\. בדוק שיש קליטה ונסה שוב\./);
     assert.doesNotMatch(problems(c), /Load failed|TypeError/);
     assert.equal(c.run('aiScanServiceStatus'), null);
     const error = await c.run('aiScanPrepareConnection().then(() => null, e => ({ message: e.message, network: e.networkFailure, detail: e.detail }))');
@@ -347,7 +347,7 @@ test('warm-up retries the free GET, and a dead connection is explained in Hebrew
     assert.equal(await c.run("deliveryCreditRead('credit-1')"), false);
     const card = json(c, 'receiptDeliveryCredits[0]');
     assert.equal(card.status, 'error'); assert.equal(card.errorKind, 'network');
-    assert.equal(card.error, 'שירות הפענוח לא זמין כרגע. בדוק שיש קליטה ונסה שוב.');
+    assert.equal(card.error, 'שירות הקריאה לא זמין כרגע. בדוק שיש קליטה ונסה שוב.');
     assert.match(card.errorDetail, /Load failed/);
     assert.equal(s.log.filter(e => e.kind !== 'health').length, 0);
   }
