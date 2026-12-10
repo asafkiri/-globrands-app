@@ -11,7 +11,7 @@ test('counting, editing, backgrounding, and network reconnect never create recei
  const c=createCloud(),a=make(c);a.receipt();a.change("setReceiptQty('milk','4');openReconcile();reconcileSetPriceLive('milk','6');saveReceiptDraft()");
  a.fire('visibilitychange');a.fire('pagehide');a.online(false);a.online(true);await settle();
  assert.deepEqual(json(a,'Object.keys(draftHandoffs)'),['order']);assert.equal(c.transactions,0);assert.deepEqual(c.paths('drafts/'),[]);
- assert.match(a.node('draftHandoffBanner').innerHTML,/בטלפון הזה בלבד/);assert.doesNotMatch(a.node('draftHandoffBanner').innerHTML,/מגובה בענן|המשך אותה כאן/);
+ assert.match(a.node('draftHandoffBanner').innerHTML,/הקליטה שמורה רק בטלפון הזה — סיים אותה כאן\./);assert.doesNotMatch(a.node('draftHandoffBanner').innerHTML,/מגובה בענן|המשך אותה כאן/);
 });
 test('two phones retain different local counts and do not offer a receiving transfer',async()=>{
  const c=createCloud(),a=make(c),b=make(c);a.receipt(9);b.receipt(17);await settle();

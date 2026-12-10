@@ -140,7 +140,7 @@ test('the field case against the real service: the selected read balances, rows 
     assert.equal(c.run('priceAuditConsensusConfirmed(aiScanResponse.scan.documents[0].rows[' + i + '])'), true);
   }
   const html = c.run('receiptPriceAuditHtml()');
-  assert.match(html, /המחירים שנבדקו תואמים · 22 שורות · אין מה לאשר/);
+  assert.match(html, /המחירים תואמים ✓ · 22 שורות/);
   assert.doesNotMatch(html, /צריך להשלים את הבדיקה|בדוק את הכמות|price-confirm-values|data-price-row=/);
   assert.equal(c.run('aiEvaluateInvoiceScan(aiScanResponse).valid'), true, JSON.stringify(json(c, 'aiEvaluateInvoiceScan(aiScanResponse).errors')));
   // The paper is as the service returned it: nothing filled or altered on the way.
@@ -271,7 +271,7 @@ test('against the real service, a deposit row on an invoice: the service leaves 
   assert.match(html, /החשבון לא מכריע: שורת פיקדון לא נספרת בסך היחידות המודפס, ולכן הנייר לא מאשש את הכמות שלה\./);
   assert.match(html, /data-role="price-confirm-values"/);
   assert.match(html, /data-role="paper-row-edit"/);
-  assert.doesNotMatch(html, /אין מה לאשר/);
+  assert.doesNotMatch(html, /המחירים תואמים ✓/);
   const evaluation = json(c, 'aiEvaluateInvoiceScan(aiScanResponse)');
   assert.equal(evaluation.valid, false);
   assert.ok(evaluation.errors.some(e => /שורה 2: הכמות או המחיר עדיין לא אומתו בין הסריקות/.test(e)), evaluation.errors.join(' | '));

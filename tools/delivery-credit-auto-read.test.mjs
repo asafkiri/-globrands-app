@@ -93,7 +93,7 @@ function setup({ paperFirst = false } = {}) {
   c.context.fetch = async (url, options) => String(url).endsWith('/scan') && ++scans > 8 ? new Promise(() => {}) : base(url, options);
   return { c, data, opened };
 }
-// "הנהג הביא זיכוי על חוסר? צלם כאן": creates the card and opens its camera.
+// "יש תעודת זיכוי? צלם כאן": creates the card and opens its camera.
 async function addCredit(c, opened) {
   await c.click('delivery-credit-add');
   const id = c.run('receiptDeliveryCredits.at(-1).id');
@@ -208,7 +208,7 @@ test('a credit photographed during the background invoice read opens for checkin
   assert.equal(creditStatus(c), 'reading');
   assert.equal(c.run('receiptDeliveryCredits[0].waiting'), true);
   assert.deepEqual(s.kinds(), ['health', 'full'], 'not even the credit warm-up while the invoice upload is open');
-  assert.match(card(c), /ממתין לסיום קריאת החשבונית — הזיכוי ייקרא מיד אחריה\. אפשר להמשיך לסרוק מוצרים\./);
+  assert.match(card(c), /הזיכוי ייקרא אחרי התעודה\. אפשר להמשיך לסרוק מוצרים\./);
   assert.equal(c.run('aiScanProgressText'), banner, 'the invoice banner is untouched');
   releaseInvoice();
   await invoice; await flush(c);
@@ -619,7 +619,7 @@ test('a credit queued behind another credit says so — not the invoice — and 
   assert.equal(c.run('aiScanBusy'), false, 'no invoice read at all');
   assert.deepEqual(json(c, 'receiptDeliveryCredits.map(x => [x.status, !!x.waiting])'), [['reading', false], ['reading', true]]);
   const notice = c.run('deliveryCreditNoticeHtml(receiptDeliveryCredits[1])');
-  assert.match(notice, /ממתין לסיום קריאת זיכוי אחר — הזיכוי ייקרא מיד אחריו\. אפשר להמשיך לסרוק מוצרים\./);
+  assert.match(notice, /הזיכוי ייקרא אחרי הזיכוי הקודם\. אפשר להמשיך לסרוק מוצרים\./);
   assert.doesNotMatch(notice, /החשבונית/);
   releases.shift()(); await flush(c);
   assert.equal(c.run('receiptDeliveryCredits[1].waiting'), false);

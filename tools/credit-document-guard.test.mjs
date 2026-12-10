@@ -24,13 +24,13 @@ const page = name => 'data:image/jpeg;base64,' + Buffer.from(name).toString('bas
 const INVOICE = page('INVOICE'), SLIP = page('SLIP');
 const TITLE = 'ביטול מכירה חלקי ת.משלוח';
 const MESSAGE = (n, title = null) => 'תעודה ' + n + ' נראית כמו תעודת זיכוי' + (title ? ' («' + title + '»)' : '') +
-  ' — הסר אותה מהתעודות (בדוק צילומים) וצלם אותה בכפתור הירוק «הנהג הביא זיכוי על חוסר? צלם כאן».';
+  ' — הסר אותה מהתעודות (בדוק צילומים) וצלם אותה בכפתור הירוק «יש תעודת זיכוי? צלם כאן».';
 const ATTACH_MESSAGE = (n, title = null) => 'תעודה ' + n + ' נראית כמו תעודת זיכוי' + (title ? ' («' + title + '»)' : '') +
   ' — הסר אותה מהתעודות (בדוק צילומים). את הזיכוי רושמים בקליטה השמורה ב«הגיע זיכוי».';
 const MINUS_TOAST = 'סכום עם מינוס הוא תעודת זיכוי — אל תקליד אותו כתעודה. זיכוי מהנהג מצלמים בכפתור הירוק.';
 const MINUS_ATTACH_TOAST = 'סכום עם מינוס הוא תעודת זיכוי — אל תקליד אותו כתעודה. את הזיכוי רושמים בקליטה השמורה ב«הגיע זיכוי».';
-const FINISH_BLOCKED = 'השלם צילום או הזן ידנית את נתוני התעודה לפני הסיום';
-const AUTO_TOAST = 'הזיכוי צורף למשלוח. בסיום הספירה נבדוק איזה חוסר הוא מכסה.';
+const FINISH_BLOCKED = 'קודם צלם את התעודה או הקלד את הסכום';
+const AUTO_TOAST = 'הזיכוי צורף ✓';
 const health = version => ({ ok: true, keyConfigured: true, photoFirst: true, serviceVersion: version, scanResume: true, creditDocuments: true,
   ...(version >= 151 ? { documentTypeDetection: true } : {}) });
 

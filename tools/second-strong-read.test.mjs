@@ -123,7 +123,7 @@ function assertClosedSettled(c) {
   assert.equal(audit.complete, true);
   assert.deepEqual([audit.rows[MILKY].capability, audit.rows[MILKY].result, audit.rows[MILKY].modelReviewIssues], ['checkable', 'match', undefined]);
   const html = auditHtml(c);
-  assert.match(html, /המחירים שנבדקו תואמים · 22 שורות · אין מה לאשר/);
+  assert.match(html, /המחירים תואמים ✓ · 22 שורות/);
   assert.doesNotMatch(html, /צריך להשלים את הבדיקה|בדוק את המחיר|price-confirm-values|data-price-row=|קריאה 4|פעם שנייה|המודל החזק/, 'nothing new for the worker');
   assert.equal(c.run('aiEvaluateInvoiceScan(aiScanResponse).valid'), true, JSON.stringify(json(c, 'aiEvaluateInvoiceScan(aiScanResponse).errors')));
   const diag = diagnostics(c);

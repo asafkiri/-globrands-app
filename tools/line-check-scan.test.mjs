@@ -126,14 +126,14 @@ test('1. "סרוק מוצר" בתחתית הקבועה ליד "סיום" — ר�
   r.run('startReceiptLineCheck()');
   assert.equal(r.run(`$('receiptLineScan').classList.contains('hidden')`), false, 'הכפתור גלוי');
   assert.equal(r.run(`$('receiptQuantityFooter').classList.contains('grid-cols-[1.15fr_1fr]')`), true, 'שני כפתורים זה לצד זה — "סרוק" רחב יותר');
-  assert.equal(r.run(`$('receiptQuantityIntro').textContent`), 'סרוק מוצר מהסחורה, או סמן ביד בכל שורה: הגיע, כמות אחרת או לא הגיע.');
+  assert.equal(r.run(`$('receiptQuantityIntro').textContent`), 'סרוק מוצר, או סמן בכל שורה: הגיע, כמות אחרת, לא הגיע.');
   assert.equal(r.run(`$('receiptQuantityConfirm').textContent`), 'סיום (נשארו 4)');
   assert.match(r.run(`$('receiptQuantityConfirm').className`), /bg-slate-400/);
   // הבדיקה הקיימת — הכפתור היחיד, בדיוק כמו קודם
   r.run('closeReceiptQuantityReview(); startReceiptQuantityReview(false)');
   assert.equal(r.run(`$('receiptLineScan').classList.contains('hidden')`), true);
   assert.equal(r.run(`$('receiptQuantityFooter').classList.contains('grid-cols-[1.15fr_1fr]')`), false);
-  assert.equal(r.run(`$('receiptQuantityIntro').textContent`), 'סמן רק את ההפרשים שמצאת. בסיום תאשר ששאר הכמויות תואמות.');
+  assert.equal(r.run(`$('receiptQuantityIntro').textContent`), 'סמן רק את מה שחסר או עודף.');
   assert.equal(r.run(`$('receiptQuantityConfirm').className`), 'btn-tap w-full bg-blue-600 text-white rounded-xl py-3 font-black text-base');
   assert.equal(r.run(`$('receiptQuantityConfirm').textContent`), 'אשר הפרשים — שאר הכמויות תואמות');
 });

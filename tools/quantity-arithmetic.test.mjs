@@ -74,7 +74,7 @@ test('the field case (service v149 answer): the two quantities without a support
   assert.deepEqual(json(c, 'priceAuditQuantityArithmetic(' + row(c, 5) + ', true)'), { proven: true, server: false, reasons: [], unit: 16.03, gross: 96.18, net: 96.18, printedUnitsBalanced: true });
   assert.deepEqual(json(c, 'priceAuditQuantityArithmetic(' + row(c, 17) + ', true)'), { proven: true, server: false, reasons: [], unit: 12.53, gross: 250.6, net: 250.6, printedUnitsBalanced: true });
   const h = html(c);
-  assert.match(h, /המחירים שנבדקו תואמים · 22 שורות · אין מה לאשר/);
+  assert.match(h, /המחירים תואמים ✓ · 22 שורות/);
   assert.doesNotMatch(h, /צריך להשלים את הבדיקה|בדוק את הכמות|price-confirm-values|data-price-row=|נשארו/);
   assert.equal(c.run('aiEvaluateInvoiceScan(aiScanResponse).valid'), true);
   assert.equal(finishErrors(c).some(e => /לא אומתו|לא הסכימו/.test(e)), false, finishErrors(c).join(' | '));
@@ -198,7 +198,7 @@ test('a deposit row is never proven by the arithmetic (service v150 rule): the p
   assert.match(h, /<p class="mt-1">החשבון לא מכריע: שורת פיקדון לא נספרת בסך היחידות המודפס, ולכן הנייר לא מאשש את הכמות שלה\.<\/p>/);
   assert.match(h, /data-role="price-confirm-values"/);
   assert.match(h, /data-role="paper-row-edit"/);
-  assert.doesNotMatch(h, /אין מה לאשר/);
+  assert.doesNotMatch(h, /המחירים תואמים ✓/);
   const visible = (h.match(/<div[^>]*data-row-dispute>[\s\S]*?<\/div>/) || [''])[0].replace(/<[^>]+>/g, ' ');
   assert.ok(visible.length > 40 && !/[A-Za-z]/.test(visible), 'no raw English in the explanation: ' + visible);
   // The finish is blocked on that row, and the deposit line is not attached to the receipt on a quantity
@@ -336,7 +336,7 @@ test('the rule itself: gross null, a row discount, credit magnitudes, a string m
 });
 
 // The credit backstop: the same rule, by magnitude, on a driver credit read by service v149.
-const AUTO_TOAST = 'הזיכוי צורף למשלוח. בסיום הספירה נבדוק איזה חוסר הוא מכסה.';
+const AUTO_TOAST = 'הזיכוי צורף ✓';
 async function readCredit(answer) {
   const data = creditInvoiceData();
   const c = runtime('yotvata', { data });

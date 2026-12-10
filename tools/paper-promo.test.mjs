@@ -310,13 +310,13 @@ test('5. בלי לפתוח: מסך ההשוואה אומר מה הבעיה, עם
   // בדיקת המחירים שבראש המסך: הכותרת, וכרטיס פתוח למוצר (עד 417: "הבדיקה הושלמה · 1 פערי מחיר נשמרו", מקופל)
   assert.match(screen, /<span role="status" aria-live="polite">בתעודה קיים מבצע שלא קיים במערכת<\/span>/);
   assert.match(screen, /<article data-price-paper-promo="avocado" class="rounded-xl border-2 border-rose-300 p-3 mt-3 bg-white"><div class="font-black text-lg">ממרח אבוקדו 200<\/div><div data-paper-promo="avocado" class="mt-2 /);
-  assert.match(screen, /8 יח׳ בתעודה · ₪38\.05 פחות ממחיר המאגר\. בלי המבצע השורה נשמרת כפער מחיר, והתעודה נשארת פתוחה עד שהוא ייפתח\./);
+  assert.match(screen, /8 יח׳ בתעודה · ₪38\.05 פחות ממחיר המאגר\. בלי מבצע — נשאר פער מחיר\./);
   assert.doesNotMatch(screen, /data-price-reviewed|פערי מחיר שאומתו ונשמרו/, 'השורה אינה מקופלת עוד בין פערי המחיר שאומתו');
   // תוצאות הסריקה: הקבוצה, ראשונה, עם שורה קצרה וכפתור; ובמקום "אלה אכן הבעיות — אשר" — כפתור אחד שאומר מה יקרה
   const group = screen.slice(screen.indexOf('<div data-paper-promo-group'), screen.indexOf('data-role="ai-apply"'));
   assert.match(group, /<i class="fa-solid fa-tags ml-1"><\/i>מבצע בתעודה שלא קיים במערכת<\/div><span class="rounded-full px-2 py-0\.5 text-\[10px\] font-black bg-rose-100 text-rose-800">1<\/span>/);
   assert.match(group, COMPACT);
-  assert.match(strip(group), /^מבצע בתעודה שלא קיים במערכת 1 ממרח אבוקדו 200 בתעודה קיים מבצע 40% ₪7\.13 במקום ₪11\.89 · לא קיים במערכת פתח מבצע אחרי "פתח מבצע" השורה נקלטת כמבצע, בלי הפרש מחיר\. בלי המבצע התעודה נקלטת כפתוחה, ואפשר לפתוח אותו אחר כך מכרטיס התעודה\./);
+  assert.match(strip(group), /^מבצע בתעודה שלא קיים במערכת 1 ממרח אבוקדו 200 בתעודה קיים מבצע 40% ₪7\.13 במקום ₪11\.89 · לא קיים במערכת פתח מבצע "פתח מבצע" — והשורה נקלטת במחיר המבצע\. אפשר גם אחר כך, מכרטיס התעודה\./);
   assert.match(screen, /<button data-role="ai-apply" class="btn-tap w-full bg-white border-2 border-violet-300 text-violet-700 rounded-xl py-3 px-2 leading-tight font-black">המשך בלי לפתוח את המבצע — התעודה תיקלט כפתוחה<\/button>/);
   assert.doesNotMatch(screen, /ai-confirm-findings|אלה אכן הבעיות|סגור תעודה עם החוסרים|הכול תואם — המשך/);
   // ממשיכים בלי המבצע: חלון הסיכום אומר זאת שוב, עם הכפתור
@@ -338,7 +338,7 @@ test('5. בלי לפתוח: מסך ההשוואה אומר מה הבעיה, עם
   const after = app(r);
   assert.doesNotMatch(after, /data-paper-promo|paper-promo-open|המשך בלי לפתוח/);
   assert.match(after, /הכול תואם ✓/);
-  assert.match(after, /<span role="status" aria-live="polite">המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר<\/span>/);
+  assert.match(after, /<span role="status" aria-live="polite">המחירים תואמים ✓ · 4 שורות<\/span>/);
   assert.match(strip(after), /תעודת הספק ₪249\.44 סכום הפריטים שנסרקו ₪249\.44 מאוזן ✓/);
   r.click('ai-apply'); await settle();
   assert.equal(summaryShown(r), true);
@@ -567,12 +567,12 @@ test('9. שורה שהקריאות לא הסכימו עליה: כרטיס השא
   assert.match(confirmed, /<span role="status" aria-live="polite">בתעודה קיים מבצע שלא קיים במערכת<\/span>/);
   assert.match(confirmed, /<article data-price-paper-promo="avocado"/);
   assert.doesNotMatch(confirmed, /data-price-reviewed|data-price-row=/);
-  // "פתח מבצע" — השורה תואמת, ואין מה לאשר
+  // "פתח מבצע" — השורה תואמת, ואין מה לטפל בו
   r.click('paper-promo-open', 'avocado');
   assert.equal(sheetShown(r), true);
   await sheetClick(r, 'save');
   assert.deepEqual(json(r, 'receiptPriceAudit().rows.map(x => x.result)'), ['match', 'match', 'match', 'match']);
-  assert.match(r.run('receiptPriceAuditHtml()'), /<span role="status" aria-live="polite">המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר<\/span>/);
+  assert.match(r.run('receiptPriceAuditHtml()'), /<span role="status" aria-live="polite">המחירים תואמים ✓ · 4 שורות<\/span>/);
 });
 
 test('10. טלפון שהקליטה אינה שלו כרגע (נמשכת בטלפון אחר): המבצע נפתח והמסך מחושב מחדש — אבל הקליטה עצמה אינה נערכת מכאן', async () => {
@@ -620,12 +620,12 @@ test('11. הרשימה אינה מריצה את בדיקת המחירים המל
   assert.equal(r.run('auditCalls'), 3);
 });
 
-test('12. הגרסה עלתה ל-427, כולל ה-service worker; החלון החדש בדף, מעל חלון הבדיקה ומתחת לחיווי השמירה', () => {
+test('12. הגרסה עלתה ל-428, כולל ה-service worker; החלון החדש בדף, מעל חלון הבדיקה ומתחת לחיווי השמירה', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/);
-  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(html, /const APP_VERSION = '428'/);
+  assert.match(html, /<title>הזמנות יטבתה - v428 קליטה פשוטה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v428 קליטה פשוטה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
   assert.match(html, /<div id="paperPromoModal" role="dialog" aria-modal="true" aria-label="פתיחת מבצע מהתעודה" class="hidden fixed inset-0 bg-slate-900\/60 backdrop-blur-sm items-center justify-center p-4 z-\[90\]" dir="rtl">/);
   assert.match(html, /<div id="receiptQuantityModal"[^>]* z-\[70\]"/); assert.match(html, /cloudBusyEl\.className = 'fixed inset-0 bg-black\/40 z-\[100\]/);
 });

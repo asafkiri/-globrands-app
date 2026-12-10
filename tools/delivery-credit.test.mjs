@@ -99,7 +99,7 @@ test('credit coverage updates immediately with counts, editing and removal', asy
   const { c, data } = setup(); await readCredit(c, data);
   await c.click('delivery-credit-confirm', 'credit-1');
   c.run("receiptList.push({productId:'coffee',qty:1});refreshReceiptTotals()");
-  assert.match(c.node('rcProgress').outerHTML, /הזיכוי אינו תואם לחוסר/);
+  assert.match(c.node('rcProgress').outerHTML, /הזיכוי לא תואם לחוסר — בדוק מוצר וכמות\./);
   assert.doesNotMatch(c.node('rcProgress').outerHTML, /החוסר מכוסה בזיכוי/);
   c.run('receiptList.pop();refreshReceiptTotals()');
   assert.match(c.node('rcProgress').outerHTML, /החוסר מכוסה בזיכוי/);
@@ -127,7 +127,7 @@ for (const [label, options] of [['wrong product', { product: 0 }], ['excess quan
     const { c, data } = setup(); await readCredit(c, data, options);
     await c.click('delivery-credit-confirm', 'credit-1');
     assert.match(c.run('receivingProgressHtml(receiptTotals())'), /פער ₪43\.80/);
-    assert.match(c.run('receivingProgressHtml(receiptTotals())'), /הזיכוי אינו תואם לחוסר/);
+    assert.match(c.run('receivingProgressHtml(receiptTotals())'), /הזיכוי לא תואם לחוסר — בדוק מוצר וכמות\./);
     c.run('finishReceipt()');
     assert.doesNotMatch(c.node('app').innerHTML, /החוסר מכוסה בזיכוי/);
     assert.match(c.node('app').innerHTML, /חסר 6 יח׳/);
@@ -162,7 +162,7 @@ test('unverified invoice data cannot declare a shortage covered from the matchin
   c.run('aiScanResponse.scan.documents[0].subtotalExVat=94.8');
   const html = c.run('receivingProgressHtml(receiptTotals())');
   assert.match(html, /פער ₪43\.80/); assert.doesNotMatch(html, /החוסר מכוסה בזיכוי/);
-  assert.match(html, /אחרי השלמת בדיקת התעודה/);
+  assert.match(html, /הזיכוי צורף\. ייבדק מול החוסר בסוף\./);
 });
 
 test('surplus and independent price issues remain actionable after a shortage credit', async () => {
@@ -241,7 +241,7 @@ for (const [label, options] of [['different product', { product: 0 }], ['too man
   test(label + ' cannot close the shortage or save a misleading credit', async () => {
     const { c, data } = setup(); await readCredit(c, data, options);
     c.run("deliveryCreditConfirm('credit-1')"); assert.equal(finish(c), null);
-    assert.match(c.toasts.at(-1), /אינו תואם לחוסר/); assert.equal(c.writes.length, 0);
+    assert.match(c.toasts.at(-1), /^הזיכוי לא תואם לחוסר — בדוק מוצר, כמות וסכום\./); assert.equal(c.writes.length, 0);
   });
 }
 

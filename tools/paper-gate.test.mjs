@@ -266,7 +266,7 @@ test('5. נבחר "הכל הגיע כמו בתעודה": הכרטיס אומר �
   assert.equal(c.run('testConfirms.length'), 0);
   tap(c, cardOf(c, 1), 'price-pick-product'); runQueued(c);
   assert.equal(c.run('testConfirms.length'), 1, 'השאלה הופיעה לבד');
-  assert.equal(c.run('testConfirms[0].title'), 'הכל הגיע כמו בתעודה');
+  assert.equal(c.run('testConfirms[0].title'), 'הכל הגיע כמו בתעודה?');
   assert.match(c.run('testConfirms[0].message'), /תעודת ספק 9074000379 · ₪102\.60 · 3 שורות · 22 יח׳/);
   assert.equal(c.run('receiptQuantityIntent'), null);
 });
@@ -723,10 +723,10 @@ test('17. בדיקה שכבר התחילה ונבנית מחדש כי המוצר
   assert.equal(e.run('receiptLineNotice'), null); assert.deepEqual(marks(e), ['milk:ok,cottage:,cream:']);
 });
 
-test('18. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
+test('18. הגרסה עלתה ל-428, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/);
-  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(html, /const APP_VERSION = '428'/);
+  assert.match(html, /<title>הזמנות יטבתה - v428 קליטה פשוטה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v428 קליטה פשוטה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
 });

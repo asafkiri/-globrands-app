@@ -186,7 +186,7 @@ test('4. "סיום": מה שנשמר — לכל שורה בכל תעודה לפ�
   assert.equal(r.run(`typeof receiptPaperSections === 'function' ? receiptPaperSections(SAVED).split : receiptDocSplit(SAVED).every(d => d.split)`), true, 'הכרטיס יודע שהחלוקה אוטומטית');
   r.run(`receipts = [SAVED]; receiptHistoryFilter = 'all'; renderReceiptsHistory();`);
   const card = strip(r.run('app.innerHTML'));
-  assert.match(card, /מוצר שמופיע בכמה תעודות נספר יחד, והחלוקה בין התעודות אוטומטית — לפי סדר התעודות, והחוסר על האחרונה\./);
+  assert.match(card, /מוצר בכמה תעודות נספר יחד; החוסר נרשם על האחרונה\./);
   // קליטה עם תעודה אחת — בלי split ובלי ההערה
   const one = await scan([BIG]);
   one.run('startReceiptLineCheck()');

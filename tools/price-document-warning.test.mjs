@@ -33,7 +33,7 @@ test('a partly unclear description does not turn eighteen verified rows into an 
   assert.equal(a.rows.length, 18);
   assert.ok(a.rows.every(r => r.capability === 'checkable' && r.result === 'match'));
   assert.deepEqual(pending(c), []);
-  assert.match(c.run('receiptPriceAuditHtml()'), /המחירים שנבדקו תואמים · 18 שורות/);
+  assert.match(c.run('receiptPriceAuditHtml()'), /המחירים תואמים ✓ · 18 שורות/);
   assert.doesNotMatch(c.run('receiptPriceAuditHtml()'), /data-price-row=|צריך להשלים את הבדיקה/);
   assert.equal(c.run('JSON.stringify(aiScanResponse.scan.documents[0].__pricePaper)'), before);
   const restored = runtime('yotvata', { data, storage: c.storage, handoff: false });
@@ -113,6 +113,6 @@ test('explicit partial flags, missing pages and unbalanced paper remain blocking
     const { c } = setup({ rows: 2, change });
     assert.equal(report(c).complete, false, name);
     assert.ok(pending(c).length > 0, name);
-    assert.doesNotMatch(c.run('receiptPriceAuditHtml()'), /המחירים שנבדקו תואמים/, name);
+    assert.doesNotMatch(c.run('receiptPriceAuditHtml()'), /המחירים תואמים ✓/, name);
   }
 });

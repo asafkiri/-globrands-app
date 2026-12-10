@@ -146,16 +146,16 @@ test('1. "התחל בדיקה שורה-שורה" פותח את החלון מיד
   const r = review(c);
   assert.equal(r.mode, 'lines'); assert.equal(r.pending, true); assert.deepEqual(r.docs, []); assert.deepEqual(r.extras, []); assert.deepEqual(r.rows, []);
   assert.equal(title(c), 'בדיקה שורה-שורה');
-  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'התעודה עוד נקראת — אפשר כבר לסרוק מוצרים. הרשימה תעלה כאן לבד, ומה שנסרק יסומן בה.');
+  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'התעודה עוד נקראת. אפשר כבר לסרוק — הרשימה תעלה לבד.');
   assert.equal(progress(c), 'עוד לא נסרק כלום');
-  assert.match(strip(rows(c)), /^קורא את התעודה… אפשר לסרוק בינתיים\. כשהקריאה תסתיים הטלפון ירטוט, והרשימה תעלה כאן עם מה שכבר נסרק\. נסרקו עד עכשיו עוד לא נסרק כלום — "סרוק מוצר" למטה, או חפש מוצר כאן\.$/);
+  assert.match(strip(rows(c)), /^קורא את התעודה… אפשר לסרוק בינתיים\. הרשימה תעלה כשהקריאה תסתיים\. נסרקו עד עכשיו עוד לא נסרק כלום — "סרוק מוצר" למטה, או חפש מוצר כאן\.$/);
   assert.match(rows(c), /id="receiptLinePaperStatus" data-paper-kind="reading"/);
   // ההתקדמות של הפענוח מתעדכנת בכרטיס המצב במקום — בלי לצייר מחדש את הרשימה (שדה כמות שמקלידים בו לא מאבד את הפוקוס)
   assert.match(strip(c.run(`$('receiptLinePaperStatus').innerHTML`)), /^קורא תעודה 1 מתוך 2… אפשר לסרוק בינתיים\./);
   assert.equal(c.run(`$('receiptLineScan').classList.contains('hidden')`), false, '"סרוק מוצר" בתחתית');
   assert.equal(okText(c), 'סיום — כשהתעודה תיקרא'); assert.match(okClass(c), /bg-slate-400/);
   finish(c);
-  assert.equal(progress(c), 'התעודה עוד נקראת — אפשר להמשיך לסרוק. הרשימה תעלה כאן לבד, ואז אפשר לסיים.');
+  assert.equal(progress(c), 'התעודה עוד נקראת. אפשר להמשיך לסרוק.');
   assert.equal(modalOpen(c), true); assert.equal(c.run('!!pendingReceipt'), false, 'שום דבר לא נסגר');
   // מאחורי החלון — מסך ההמתנה, עם "המשך לסרוק בינתיים"; בלי מסך הסריקה הישן
   assert.match(strip(app(c)), /כשהקריאה תסתיים, תיפתח לבד הבדיקה שורה-שורה, והטלפון ירטוט\. אפשר כבר לסרוק מוצרים\. המשך לסרוק בינתיים שנה את הבדיקה/);
@@ -169,7 +169,7 @@ test('1. "התחל בדיקה שורה-שורה" פותח את החלון מיד
   assert.equal(c.run('receiptPaperScanState'), 'ok', JSON.stringify(c.run('receiptPaperScanProblems')));
   assert.equal(modalOpen(c), true); assert.equal(review(c).pending, undefined); assert.deepEqual(review(c).docs.map(d => d.lines.length), [3, 2]);
   assert.equal(c.run('receiptQuantityIntent'), null); assert.deepEqual(readyBuzzes(c), [[60, 40, 60]], 'רטט אחד');
-  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'סרוק מוצר מהסחורה, או סמן ביד בכל שורה: הגיע, כמות אחרת או לא הגיע.');
+  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'סרוק מוצר, או סמן בכל שורה: הגיע, כמות אחרת, לא הגיע.');
   assert.equal(progress(c), 'התעודה נקראה — 4 שורות');
   assert.equal(okText(c), 'סיום (נשארו 4)'); assert.equal(json(c, 'testConfirms').length, 0, 'בלי שאלה');
 });
@@ -361,9 +361,9 @@ test('6. הקריאה נכשלה: החלון אומר זאת וסורקים הל
   await c.release();
   assert.equal(c.run('receiptPaperScanState'), 'failed');
   assert.equal(modalOpen(c), true); assert.equal(review(c).pending, true); assert.equal(c.run('receiptLinePendingKind()'), 'failed');
-  assert.equal(strip(c.run(`$('receiptLinePaperStatus').innerHTML`)), 'קריאת התעודה לא הושלמה תעודה 1: סכום השורות אינו שווה לסיכום מה שנסרק נשמר, ואפשר להמשיך לסרוק — הרשימה תעלה אחרי שהצילום יתוקן. בדוק את צילום התעודה');
+  assert.equal(strip(c.run(`$('receiptLinePaperStatus').innerHTML`)), 'קריאת התעודה לא הושלמה תעודה 1: סכום השורות אינו שווה לסיכום. מה שנסרק נשמר. בדוק את צילום התעודה');
   assert.match(c.run(`$('receiptLinePaperStatus').className`), /bg-amber-50/);
-  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'אפשר להמשיך לסרוק. הרשימה של התעודה תעלה כאן אחרי שהצילום יתוקן.');
+  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'אפשר להמשיך לסרוק. הרשימה תעלה אחרי שהצילום יתוקן.');
   assert.equal(okText(c), 'סיום — אחרי תיקון הצילום');
   finish(c);
   assert.equal(progress(c), 'קריאת התעודה לא הושלמה — בדוק את צילום התעודה. מה שנסרק נשמר.');
@@ -377,7 +377,7 @@ test('6. הקריאה נכשלה: החלון אומר זאת וסורקים הל
   // החלון נפתח שוב עם מה שנסרק, והרשימה עולה לבד
   c.run('yotvataPaperCheck = realCheck');
   c.click('rc-photo-repair');
-  assert.match(strip(app(c)), /שלב 1 · צילום תעודה[\s\S]*18 יח׳ כבר נסרקו — הם יסומנו ברשימה כשהתעודה תיקרא\. התחל בדיקה שורה-שורה/);
+  assert.match(strip(app(c)), /שלב 1 · צילום תעודה[\s\S]*18 יח׳ כבר נסרקו — הן יסומנו ברשימה\. התחל בדיקה שורה-שורה/);
   await c.run(`yotvataStartPaperScan({ manualQuantities: true, intent: 'lines' })`); await settle();
   assert.equal(c.run('receiptPaperScanState'), 'ok', JSON.stringify(c.run('receiptPaperScanProblems')));
   assert.equal(modalOpen(c), true); assert.equal(review(c).pending, undefined);
@@ -400,8 +400,8 @@ test('7. בלי תעודה: אותו חלון, "סיום — שמור בלי ת�
   assert.equal(modalOpen(c), true, 'חלון הבדיקה — במקום המצלמה של הקליטה בסריקה');
   assert.equal(c.run('scanPurpose'), 'field');
   assert.equal(title(c), 'בדיקה בלי תעודה'); assert.equal(review(c).pending, true);
-  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'סרוק את מה שהגיע, או חפש מוצר והקלד כמה הגיע. אין רשימה להשוות אליה.');
-  assert.match(strip(rows(c)), /^אין תעודה — קולטים לפי מה שנסרק "סיום" שומר את הקליטה פתוחה עד שהנייר יגיע\. התעודה הגיעה\? צלם אותה, והבדיקה תהפוך לשורה-שורה עם מה שכבר נסרק\. צלם את התעודה נסרקו עד עכשיו/);
+  assert.equal(c.run(`$('receiptQuantityIntro').textContent`), 'סרוק מה שהגיע, או חפש מוצר והקלד כמות.');
+  assert.match(strip(rows(c)), /^אין תעודה — קולטים לפי מה שנסרק "סיום" שומר את הקליטה פתוחה עד שהתעודה תגיע\. הגיעה\? צלם אותה\. צלם את התעודה נסרקו עד עכשיו/);
   assert.equal(c.run(`$('receiptQuantityBody').classList.contains('flex-1')`), true, 'גוף החלון ממלא את הגובה — "סרוק מוצר" ו"סיום" צמודים לתחתית');
   assert.equal(okText(c), 'סיום — שמור בלי תעודה'); assert.match(okClass(c), /bg-slate-400/, 'אפור עד שנסרק משהו');
   finish(c);
@@ -453,7 +453,7 @@ test('8. בלי תעודה, ומצלמים אותה באמצע: מה שנסרק 
   // "יש תעודה? צלם אותה" — מסך הצילום, והספירה נשמרת
   click(c, { linePaper: 'photo' });
   assert.equal(modalOpen(c), false); assert.equal(c.run('receiptEntryMode'), 'photo'); assert.equal(c.run('receiptPhotoCaptureOpen'), true);
-  assert.match(strip(app(c)), /שלב 1 · צילום תעודה[\s\S]*20 יח׳ כבר נסרקו — הם יסומנו ברשימה כשהתעודה תיקרא\. התחל בדיקה שורה-שורה/);
+  assert.match(strip(app(c)), /שלב 1 · צילום תעודה[\s\S]*20 יח׳ כבר נסרקו — הן יסומנו ברשימה\. התחל בדיקה שורה-שורה/);
   assert.deepEqual(list(c), ['milk 17', 'pudding 2', 'cream 1']);
   // מצלמים (כאן: הצילומים מוכנים), ו"התחל בדיקה שורה-שורה"
   c.run(`aiScanDocuments = ${pages}; renderReceiving()`);
@@ -524,7 +524,7 @@ test('10. "לא הגיע כלום": שאלה אחת, ואז כל השורות ח
   assert.equal(c.run('receiptPaperScanState'), 'ok');
   const q = json(c, 'testConfirms');
   assert.equal(q.length, 1); assert.equal(q[0].title, 'לא הגיע כלום?'); assert.equal(q[0].label, 'לא הגיע כלום');
-  assert.equal(q[0].message, 'נקרא: תעודת ספק 4471001 · ₪114.00 · 3 שורות · 22 יח׳ | תעודת ספק 4471002 · ₪29.00 · 2 שורות · 7 יח׳. כל השורות בכל 2 התעודות יירשמו כחוסר (0 התקבלו). אם משהו כן הגיע — בדוק שורה-שורה.');
+  assert.equal(q[0].message, 'תעודת ספק 4471001 · ₪114.00 · 3 שורות · 22 יח׳ | תעודת ספק 4471002 · ₪29.00 · 2 שורות · 7 יח׳. הכל יירשם כחוסר.');
   assert.deepEqual(readyBuzzes(c), [[60, 40, 60]]); assert.deepEqual(list(c), [], 'לפני האישור — כלום');
   c.run('testConfirms[0].cb()');
   assert.deepEqual(json(c, 'receiptList.map(l => l.productId + " " + l.qty).sort()'), ['cottage 0', 'cream 0', 'milk 0', 'yogurt 0']);
@@ -541,12 +541,12 @@ test('10. "לא הגיע כלום": שאלה אחת, ואז כל השורות ח
   // ממסך הקליטה, אחרי שהתעודה כבר נקראה — ועם ספירה שכבר נעשתה, השאלה אומרת כמה יימחק
   const d = await open([BIG]);
   await d.run(`yotvataStartPaperScan({ manualQuantities: true })`); await settle();
-  assert.match(app(d), /data-role="rc-quantity-none"[^>]*>לא הגיע כלום — הכל חסר</);
+  assert.match(app(d), /data-role="rc-quantity-none"[^>]*>לא הגיע כלום</);
   d.run(`receiptList = [{ productId: 'milk', name: 'חלב', barcode: '7290000000008', qty: 5 }]`);
   d.click('rc-quantity-none');
   const dq = json(d, 'testConfirms');
   assert.equal(dq.length, 1);
-  assert.equal(dq[0].message, 'שים לב: כבר נספרו 5 יח׳ — הספירה תימחק. נקרא: תעודת ספק 4471001 · ₪114.00 · 3 שורות · 22 יח׳. כל השורות שבתעודה יירשמו כחוסר (0 התקבלו). אם משהו כן הגיע — בדוק שורה-שורה.');
+  assert.equal(dq[0].message, 'שים לב: כבר נספרו 5 יח׳ — הספירה תימחק. תעודת ספק 4471001 · ₪114.00 · 3 שורות · 22 יח׳. הכל יירשם כחוסר.');
   d.run('testConfirms[0].cb()');
   assert.deepEqual(json(d, 'receiptList.map(l => l.productId + " " + l.qty).sort()'), ['cottage 0', 'milk 0', 'yogurt 0']);
 });
@@ -621,11 +621,11 @@ test('12. בדיקה שסומנו בה שורות אינה מוחלפת כשהת
   await q.release();
 });
 
-test('13. הגרסה עלתה ל-427, כולל הכותרת וה-service worker; "סריקת מוצרים" אינה נבחרת עוד בשום מסך', () => {
+test('13. הגרסה עלתה ל-428, כולל הכותרת וה-service worker; "סריקת מוצרים" אינה נבחרת עוד בשום מסך', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/);
-  assert.match(html, /<title>הזמנות יטבתה - v427 /); assert.match(html, /id="verBadge"[^>]*>v427 /);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(html, /const APP_VERSION = '428'/);
+  assert.match(html, /<title>הזמנות יטבתה - v428 /); assert.match(html, /id="verBadge"[^>]*>v428 /);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
   assert.doesNotMatch(html, /data-role="rc-count-by-scan"|מעבר לקליטה בסריקת מוצרים<|>התחל קליטת מוצרים</);
 });
 

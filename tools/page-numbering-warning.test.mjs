@@ -80,7 +80,7 @@ test('1. המקרה מהשטח: "דף 1 מתוך 3 ... ייתכן שחסר עמ�
   assert.ok(a.rows.every(r => r.capability === 'checkable' && r.result === 'match'), JSON.stringify(a.rows));
   assert.deepEqual(pending(c), []);
   const html = c.run('receiptPriceAuditHtml()');
-  assert.match(strip(html), /המחירים שנבדקו תואמים · 4 שורות/);
+  assert.match(strip(html), /המחירים תואמים ✓ · 4 שורות/);
   assert.doesNotMatch(html, /הקריאה חלקית או שחסר עמוד|צריך להשלים את הבדיקה|data-role="paper-row-edit"/);
   assert.deepEqual(json(c, 'aiScanResponse.scan.documents[0].__pricePaper.warnings'), [FIELD_WARNING], 'האזהרה עצמה נשמרת כמו שנקראה');
   assert.equal(c.requests.length, 0, 'בלי סריקה');
@@ -122,7 +122,7 @@ test('4. מה שנשאר חוסם: נייר שאינו נסגר, מונה שור
     assert.equal(a.complete, false, label);
     assert.ok(a.rows.some(r => r.capability !== 'checkable'), label);
     assert.ok(pending(c).length > 0, label);
-    assert.doesNotMatch(c.run('receiptPriceAuditHtml()'), /המחירים שנבדקו תואמים/, label);
+    assert.doesNotMatch(c.run('receiptPriceAuditHtml()'), /המחירים תואמים ✓/, label);
   };
   const changed = change => { const d = DELIVERY(); change(d); return d; };
   blocked('סכום הנטו אינו נסגר', [changed(d => { d.subtotalExVat = r2(d.subtotalExVat + 1); })]);
@@ -235,10 +235,10 @@ test('7. קליטה פתוחה שנשמרה בטלפון נפתחת מחדש מ�
   assert.equal(scans, 2, 'שתי סריקות, אחת לכל תעודה — רק בקליטה המקורית');
 });
 
-test('8. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
+test('8. הגרסה עלתה ל-428, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/);
-  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(html, /const APP_VERSION = '428'/);
+  assert.match(html, /<title>הזמנות יטבתה - v428 קליטה פשוטה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v428 קליטה פשוטה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
 });
