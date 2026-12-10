@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>הזמנות יטבתה - v429 שליחה חוזרת</title>
+    <title>הזמנות יטבתה - v430 מוצר לא מזוהה</title>
 
     <!-- PWA: התקנה כאפליקציה במסך מלא (אנדרואיד + אייפון) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -151,7 +151,7 @@
     <!-- תוכן ראשי -->
     <div id="draftHandoffBanner" class="max-w-3xl mx-auto px-4" aria-live="polite"></div>
     <main id="app" class="max-w-3xl mx-auto p-4"></main>
-    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v429 שליחה חוזרת</div>
+    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v430 מוצר לא מזוהה</div>
 
     <!-- כפתור סיום הזמנה (צף) -->
     <div id="cartWrap" class="fixed bottom-6 inset-x-0 flex justify-center pointer-events-none px-4 z-20">
@@ -722,7 +722,7 @@ const draftHandoffs = {}, handoffFinalizing = {}, handoffFinishPlans = {};
 let handoffApplying = false, handoffUserEdit = false, receiptFinalizing = false;
 let localReceivingFinalizer = null, receiptLocalEpoch = 0, qtyReceiptEpoch = null, scanReceiptEpoch = null, scannerEpoch = 0;
 let orderDraftId = null, orderDraftNote = '';
-const APP_VERSION = '429'; // שליחה חוזרת
+const APP_VERSION = '430'; // מוצר לא מזוהה
 // v398: תווית הגרסה ביומן הפעולות ובקובץ הגיבוי (עד כאן מחרוזת קבועה שנשארה 'v396_second_strong_read')
 const APP_VERSION_LABEL = 'v' + APP_VERSION + '_line_clear';
 let receiptAnalysisCache = null, receiptAnalysisPending = null;
@@ -15953,19 +15953,14 @@ function priceAuditIdentityReviewToken(source, candidate) {
 // מהשטח (17.11.2026, תעודה 9074000379, שורה 14): שלוש הקריאות הסכימו על 12 × ₪5.10, אבל קראו שלושה ברקודים שאינם במאגר ושם שגוי
 // ("סקי 5% 250 גרם"). לא היה מועמד, והכרטיס אמר רק "הקלד את הברקוד שמודפס בשורה". בעל העסק: "יש מוצר אחד שבכלל אין כפתור שנותן
 // לי להגיד כן זה המוצר". במאגר יש מוצר אחד בלבד במחיר הזה — קוטג׳ 5% 250 גרם — והברקוד שלו נבדל בשתי ספרות ממה שנקרא.
-// - ההצעות (priceAuditIdentityGuesses) הן לאדם בלבד, לעולם לא הכרעה: מוצרים שמחיר המאגר שלהם (או מחיר המבצע שבתוקף) הוא בדיוק
+// v430: ההצעות הוסרו — בעל העסק: הן מבלבלות את העובדים. הכרטיס מציג רק את הברקוד שבשורה (priceAuditUnknownRowHtml).
+// - ההצעות (priceAuditIdentityGuesses) היו לאדם בלבד, לעולם לא הכרעה: מוצרים שמחיר המאגר שלהם (או מחיר המבצע שבתוקף) הוא בדיוק
 //   מחיר היחידה שבשורה; מוצרים שהספרות שנקראו בשורה מצביעות עליהם (aiRowDigitEvidence); ומוצרים שהברקוד שלהם נבדל בשתי ספרות לכל
 //   היותר מברקוד מלא שנקרא. עד שלוש, מהחזקה לחלשה, וכל אחת אומרת למה הוצעה. הבחירה — רק בלחיצה של העובד, מול השם שבנייר.
 // - "בחר מוצר מהמאגר" (openPriceAuditProductPicker): חיפוש לפי שם, ברקוד או מק״ט, ואישור לפני השיוך. הקלדת הברקוד נשארת.
 // - השיוך (aiApplyCatalogPick) נרשם בשמו — manual_catalog_pick, עם הברקוד של המוצר שנבחר (barcodeUserPicked) — ונבדק מחדש בכל שחזור
 //   (aiResolveInvoiceBarcode), כמו ברקוד שהוקלד מהנייר. הקריאות עצמן אינן משתנות, והמחיר והכמות נבדקים אחר כך כרגיל.
 // - "בטל את הבחירה" (priceAuditUndoPick) מחזיר את השורה בדיוק למה שהייתה.
-function aiBarcodeDigitDistance(left, right) {
-  if (!left || left.length !== right.length) return Infinity;
-  let differences = 0;
-  for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) differences++;
-  return differences;
-}
 // המבצעים (לא מרכזת) שבתוקף ביום התעודה, לפי מוצר. נבנה פעם אחת לכל הכרעה — במקום לסנן את כל המבצעים מחדש לכל מוצר במאגר.
 function aiActivePromosByProduct(day) {
   const index = new Map();
@@ -15993,55 +15988,6 @@ function priceAuditPickCandidate(productId) {
   const matches = product && aiCatalogBarcodeIsSafe(barcode) ? aiCatalogBarcodeMatches(barcode, false) : [];
   return matches.length === 1 && String(matches[0].product.id) === String(product.id)
     ? { productId: String(product.id), productName: String(product.name || ''), barcode } : null;
-}
-function priceAuditIdentityGuesses(row) {
-  if (!row || row.barcodeMatchMethod === 'user_confirmed') return { list: [], more: 0 };
-  const unit = priceAuditNumber(row.unitPriceExVat), activePromos = aiActivePromosByProduct(receiptPromoDay(row)), proof = row.modelVerification;
-  const fullReads = new Set(), descriptions = [row.description];
-  const addRead = (value, type) => { const digits = normalizeBarcode(value == null ? '' : value); if (type === 'full' && /^\d{13}$/.test(digits)) fullReads.add(digits); };
-  addRead(row.barcodeObserved, row.barcodeReadType);
-  (proof && proof.version === 1 && Array.isArray(proof.readings) ? proof.readings : []).forEach(r => {
-    if (!r || !r.values || !AI_SCAN_IDENTITY_READS.includes(r.read)) return;
-    addRead(r.values.barcode, r.values.barcodeReadType); descriptions.push(r.values.description);
-  });
-  const found = [];
-  const reads = Array.from(fullReads);
-  for (const product of products) {
-    const barcode = aiCatalogSafeBarcode(product);
-    if (!barcode) continue;
-    const basis = aiCatalogExactPriceBasis(product, unit, row, activePromos), digits = aiRowDigitEvidence(row, product);
-    const near = !digits && barcode.length === 13 && reads.some(read => aiBarcodeDigitDistance(read, barcode) <= 2);
-    if (!basis && !digits && !near) continue;
-    const candidate = priceAuditPickCandidate(product.id); // ברקוד יחיד במאגר — נבדק רק למי שמשהו מצביע עליו
-    if (!candidate) continue;
-    // מחיר מאגר זהה — 2; מחיר שזהה רק אחרי מבצע שבתוקף — 1 (בנייר מודפס בדרך כלל המחיר המלא, וההנחה בנפרד)
-    found.push({ ...candidate, price: priceAuditNumber(product.price), byPrice: !!basis, basis, byDigits: digits > 0 || near, nearOnly: near,
-      points: (basis === 'catalog_base' ? 2 : basis ? 1 : 0) + digits + (near ? 1 : 0), hidden: !!product.hidden,
-      score: Math.max(0, ...descriptions.map(d => aiModelPriceNameScore(d, product.name))) });
-  }
-  found.sort((a, b) => b.points - a.points || Number(a.hidden) - Number(b.hidden) || b.score - a.score || a.productName.localeCompare(b.productName, 'he'));
-  // הצעה חלשה אינה מוצגת ליד הצעה חזקה ממנה בהרבה: כשיש מוצר שגם המחיר וגם הספרות מצביעים עליו, מוצר שרק מחיר המבצע שלו מתאים הוא רעש
-  const top = found.length ? found[0].points : 0, strong = found.filter(g => g.points >= (top >= 2 ? Math.max(2, top - 1) : 1));
-  return { list: strong.slice(0, 3), more: Math.max(0, strong.length - 3) };
-}
-function priceAuditGuessWhy(g, unit) {
-  const shown = unit > 0 ? ' (₪' + fmtUnitPrice(unit, true) + ')' : '';
-  const same = g.basis === 'active_promotion' ? 'מחיר המבצע שלו הוא המחיר שבשורה' + shown : 'אותו מחיר כמו בשורה' + shown;
-  // "קרוב" — הברקוד שנקרא נבדל משלו בשתי ספרות לכל היותר; "מתאימות" — מק״ט זהה, ברקוד או סיומת זהים, או ספרה אחת שונה
-  const digits = g.nearOnly ? 'הברקוד שנקרא קרוב לשלו' : 'הספרות שנקראו בשורה מתאימות לו';
-  return g.byPrice && g.byDigits ? same + ' · ' + digits : g.byPrice ? same : digits + (g.price > 0 ? ' · במאגר ₪' + fmtUnitPrice(g.price, true) : '');
-}
-function priceAuditIdentityGuessesHtml(source) {
-  const guesses = priceAuditIdentityGuesses(source.mapped);
-  if (!guesses.list.length) return '';
-  const unit = priceAuditNumber(source.mapped.unitPriceExVat);
-  return '<div data-identity-guesses class="mt-3"><div class="font-bold text-sm">' + (guesses.list.length === 1 ? 'אולי זה המוצר?' : 'אולי אחד מאלה?') + ' בחר רק אם זה השם שמודפס בשורה שבתעודה:</div>' +
-    guesses.list.map(g => '<button data-role="price-pick-product" data-doc="' + source.documentIndex + '" data-row="' + source.rowIndex + '" data-id="' + htmlEscape(g.productId) +
-      '" data-review-token="' + htmlEscape(priceAuditIdentityReviewToken(source, g)) + '" class="btn-tap w-full min-h-[52px] flex items-center justify-between gap-2 rounded-lg border-2 border-blue-300 bg-white px-3 py-2.5 text-right mt-1.5">' +
-      '<span class="min-w-0"><span class="block font-black text-base text-slate-800">' + htmlEscape(g.productName) + '</span>' +
-      '<span class="block text-[11px] font-bold text-slate-500">' + htmlEscape(priceAuditGuessWhy(g, unit)) + ' · <span dir="ltr">' + htmlEscape(g.barcode) + '</span></span></span>' +
-      '<span class="shrink-0 rounded-lg bg-blue-600 text-white px-3 py-2 text-sm font-black">זה המוצר</span></button>').join('') +
-    (guesses.more ? '<div class="text-xs text-slate-500 mt-1.5">יש עוד ' + guesses.more + ' מוצרים שמתאימים — חפש במאגר.</div>' : '') + '</div>';
 }
 function priceAuditPickSearchButton(documentIndex, rowIndex, other, label) {
   return '<button data-role="price-pick-search" data-doc="' + documentIndex + '" data-row="' + rowIndex + '" class="btn-tap w-full min-h-[48px] rounded-xl border-2 border-blue-300 bg-white text-blue-800 font-black text-sm py-3 mt-3"><i class="fa-solid fa-magnifying-glass ml-1" aria-hidden="true"></i>' +
@@ -16073,18 +16019,6 @@ function priceAuditPickToast(documentIndex, rowIndex) {
   const checked = receiptPriceAudit().rows.find(r => r.documentIndex === documentIndex && r.rowIndex === rowIndex);
   showToast(checked && checked.result === 'match' ? 'המוצר שויך לשורה והמחיר תואם. השורה הוסרה מהרשימה.' :
     checked && checked.result === 'difference' ? 'המוצר שויך לשורה. נמצא פער במחיר שמופיע ברשימה.' : 'המוצר שויך לשורה. פרטי הבדיקה שעוד חסרים מופיעים ברשימה.', null, null, 3200);
-}
-// הצעה שנלחצה בכרטיס. המוצר נלקח מחדש מהמאגר, והלחיצה תקפה רק לשורה ולמוצר כפי שהוצגו (reviewToken).
-function priceAuditPickProduct(documentIndex, rowIndex, productId, reviewToken) {
-  const source = aiSourceRow(documentIndex, rowIndex);
-  if (!source || aiScanBusy || receiptFinalizing) return false;
-  const candidate = priceAuditPickCandidate(productId);
-  if (priceAuditIdentity(source.mapped, source.row) || !candidate || reviewToken !== priceAuditIdentityReviewToken(source, candidate)) {
-    showToast('השורה או המוצר השתנו. פתח שוב את השורה כדי לבחור.', null, null, 3800); return false;
-  }
-  aiApplyCatalogPick(source.mapped, candidate.barcode, candidate.productId);
-  priceAuditPickToast(documentIndex, rowIndex);
-  return true;
 }
 function priceAuditUndoPick(documentIndex, rowIndex) {
   const source = aiSourceRow(documentIndex, rowIndex), row = source && source.mapped;
@@ -16144,13 +16078,8 @@ function pricePickResultsHtml() {
   const s = pricePickState, source = s && aiSourceRow(s.documentIndex, s.rowIndex);
   if (!source) return '';
   const unit = priceAuditNumber(source.mapped.unitPriceExVat), query = String(s.query || '').trim();
-  if (!query) {
-    const guesses = priceAuditIdentityGuesses(source.mapped);
-    return guesses.list.length ? '<div class="font-bold text-sm text-slate-700 mb-2">' + (guesses.list.length === 1 ? 'אולי זה המוצר:' : 'אולי אחד מאלה:') + '</div>' +
-      guesses.list.map(g => pricePickRowButton(products.find(p => String(p.id) === g.productId), unit, priceAuditGuessWhy(g, unit))).join('') +
-      '<div class="text-xs text-slate-500">לא זה? הקלד למעלה חלק מהשם שמודפס בשורה.</div>'
-      : '<div class="text-sm font-bold text-slate-500 py-2">הקלד חלק מהשם שמודפס בשורה, כמה ספרות מהברקוד, או את המק״ט.</div>';
-  }
+  // v430: בלי "אולי זה המוצר" — העובד מחפש בעצמו
+  if (!query) return '<div class="text-sm font-bold text-slate-500 py-2">הקלד חלק מהשם שמודפס בשורה, כמה ספרות מהברקוד, או את המק״ט.</div>';
   const found = pricePickSearchList(query);
   if (!found.length) return '<div class="text-sm font-bold text-slate-500 py-2">לא נמצא מוצר כזה במאגר. מוצר חדש? סגור את החלון והקלד את הברקוד שמודפס בשורה — משם אפשר להוסיף אותו.</div>';
   // קודם מוצרים שהמחיר שלהם הוא המחיר שבשורה, ואחריהם לפי השם
@@ -16161,7 +16090,6 @@ function pricePickResultsHtml() {
 function pricePickSourceHtml(source) {
   const row = source.row, money = n => priceAuditNumber(n) == null ? 'לא נקרא' : '₪' + fmtUnitPrice(Number(n), true);
   return '<div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-sm"><div class="font-black text-blue-900">' + htmlEscape(source.title) + ' · ' + htmlEscape(source.position) + '</div>' +
-    '<div class="mt-1 text-slate-700">נקרא: <b>' + htmlEscape(row.description || 'תיאור לא קריא') + '</b> — ייתכן שהשם שגוי</div>' +
     '<div class="mt-1 text-slate-700">' + (priceAuditNumber(row.quantity) == null ? 'הכמות לא נקראה' : Number(row.quantity) + ' יח׳') + ' × ' + money(row.unitPriceExVat) + ' · סכום שורה ' + money(row.lineTotalExVat) + '</div></div>';
 }
 function renderPriceAuditProductPicker() {
@@ -16211,7 +16139,7 @@ function openPriceAuditProductPicker(documentIndex, rowIndex) {
   const close = $('pricePickClose'); if (close) close.onclick = () => closePriceAuditProductPicker();
   renderPriceAuditProductPicker();
   // בלי הצעות — המקלדת נפתחת מיד על החיפוש; עם הצעות — קודם רואים אותן
-  if (!priceAuditIdentityGuesses(source.mapped).list.length) setTimeout(() => { const input = $('pricePickSearch'); if (input && input.focus) input.focus(); }, 60);
+  setTimeout(() => { const input = $('pricePickSearch'); if (input && input.focus) input.focus(); }, 60);
   return true;
 }
 function pricePickConfirm() {
@@ -16319,10 +16247,37 @@ function aiSourceRowHtml(documentIndex, rowIndex, options) {
     '<div class="text-xs font-bold text-blue-700">איפה לבדוק?</div><div class="font-black text-sm text-slate-900 mt-1">' + htmlEscape(source.title) + '</div>' +
     '<div class="text-xs text-slate-600 mt-1">' + htmlEscape(source.details) + '</div>' +
     '<div class="font-black text-sm text-blue-900 mt-2">' + htmlEscape(source.position) + '</div>' +
-    '<div class="text-xs text-slate-700 mt-2">נקרא: <b>' + htmlEscape(row.description || 'תיאור לא קריא') + '</b>' + (options && options.uncertain ? ' — ייתכן שהשם שגוי' : '') + '</div>' +
+    // v430: כשהמוצר לא ודאי, השם שנקרא לא מוצג — הוא בלבל את העובדים. הברקוד והמספרים מספיקים.
+    (options && options.uncertain ? '' : '<div class="text-xs text-slate-700 mt-2">נקרא: <b>' + htmlEscape(row.description || 'תיאור לא קריא') + '</b></div>') +
     '<div class="grid grid-cols-3 gap-2 mt-2 text-xs text-slate-600"><div>כמות בשורה<b class="block text-sm text-slate-900">' + (priceAuditNumber(row.quantity) == null ? 'לא נקראה' : Number(row.quantity) + ' יח׳') + '</b></div>' +
     '<div>מחיר ליחידה<b class="block text-sm text-slate-900">' + money(row.unitPriceExVat) + '</b></div><div>סכום שורה<b class="block text-sm text-slate-900">' + money(row.lineTotalExVat) + '</b></div></div>' +
     '<div class="text-[10px] text-slate-500 mt-1">' + (corrected ? 'כמות ומחירים שתיקנת ואישרת לפי הנייר, לפני מע״מ' : 'המחירים שנקראו מהתעודה, לפני מע״מ') + '</div>' + preview + '</div>';
+}
+// ===== v430: מוצר לא מזוהה — הברקוד שבשורה, וזהו =====
+// בעל העסק (10.12.2026, באמצע קבלת סחורה): "כאשר יש מוצר שלא במערכת הוא נותן אופציות למוצרים שזה יכול להיות, או שהוא נותן שם
+// שגוי למוצר — המשתמשים פשוט מתבלבלים. הוא צריך לתת את השורה, את הברקוד, וזהו, ולתת למשתמש להכניס את המוצר."
+// עד 429 אותה שורה קיבלה אחד מארבעה כרטיסים: רשימת מועמדים לפי שם, "זה המוצר שמופיע בשורה?" עם מוצר משוער, "אולי זה המוצר?"
+// לפי מחיר וספרות (419), או "מוצר חדש". עכשיו כרטיס אחד: הברקוד שנקרא בשורה (רק קריאה מלאה ותקינה), הכמות והמחיר מהשורה,
+// בלי השם שנקרא. "הברקוד נכון" — מוצר שכבר במאגר עם הברקוד הזה משויך מיד; אחרת נפתח "מוצר חדש" עם הברקוד. "ברקוד אחר" — הקלדה.
+function priceAuditRowBarcode(r, source) {
+  if (r && r.newProduct && aiIsValidRetailBarcode(r.newProduct.barcode)) return r.newProduct.barcode;
+  const row = source && source.mapped;
+  if (!row) return '';
+  const barcode = normalizeBarcode(row.barcodeObserved || '');
+  return String(row.barcodeReadType || '') === 'full' && aiIsValidRetailBarcode(barcode) ? barcode : '';
+}
+function priceAuditUnknownRowHtml(r) {
+  const source = aiSourceRow(r.documentIndex, r.rowIndex);
+  const barcode = priceAuditRowBarcode(r, source);
+  const partial = !barcode && source ? normalizeBarcode(source.mapped.barcodeObserved || '') : '';
+  const attrs = ' data-doc="' + r.documentIndex + '" data-row="' + r.rowIndex + '"';
+  return '<div data-unknown-row class="font-black text-base text-amber-900">' + (r.newProduct ? 'מוצר חדש — לא במאגר' : 'מוצר לא מזוהה') + '</div>' +
+    (barcode ? '<div class="text-xs text-slate-600 mt-2">ברקוד בשורה</div><div data-row-barcode class="font-black text-2xl text-slate-900" dir="ltr">' + htmlEscape(barcode) + '</div>' +
+      '<p class="mt-1">בדוק שזה הברקוד שבנייר.</p>'
+      : '<p class="mt-2 font-bold">' + (partial ? 'נקרא רק חלק מהברקוד: <span dir="ltr">' + htmlEscape(partial) + '</span>.' : 'הברקוד לא נקרא.') + ' הקלד אותו מהנייר.</p>') +
+    aiSourceRowHtml(r.documentIndex, r.rowIndex, { uncertain: true }) +
+    (barcode ? '<button data-role="price-row-barcode-ok"' + attrs + ' data-barcode="' + htmlEscape(barcode) + '" class="btn-tap w-full rounded-xl bg-blue-600 text-white py-3 mt-3 font-black">הברקוד נכון</button>' : '') +
+    aiManualPaperBarcodeButton(r.documentIndex, r.rowIndex, barcode ? 'בנייר כתוב ברקוד אחר' : 'הקלד ברקוד מהנייר');
 }
 function aiManualPaperBarcodeButton(documentIndex, rowIndex, label) {
   return '<button data-role="ai-manual-paper-barcode" data-doc="' + documentIndex + '" data-row="' + rowIndex + '" class="btn-tap w-full rounded-lg border border-slate-300 bg-white text-blue-700 font-black text-sm py-3 mt-2">' + htmlEscape(label || 'מוצר אחר? הקלד ברקוד') + '</button>';
@@ -16699,7 +16654,7 @@ function priceAuditPendingKind(r, paperPromos) {
   if (r.capability === 'missing_catalog_price') return 'catalog';
   return 'other';
 }
-const PRICE_AUDIT_PENDING_LABELS = { new: 'להוספת מוצר חדש', choose: 'לבחירת מוצר', check: 'לבדיקה מול הנייר', price: 'עם פער מחיר', promo: 'עם מבצע שלא קיים במערכת', catalog: 'להשלמת מחיר במאגר', other: 'לטיפול' };
+const PRICE_AUDIT_PENDING_LABELS = { new: 'להוספת מוצר חדש', choose: 'עם מוצר לא מזוהה', check: 'לבדיקה מול הנייר', price: 'עם פער מחיר', promo: 'עם מבצע שלא קיים במערכת', catalog: 'להשלמת מחיר במאגר', other: 'לטיפול' };
 // short — לכפתור הקטן במסך הסריקה ("שורה אחת לבחירת מוצר"); אחרת למשפט המלא ("נשארה שורה אחת לבחירת מוצר").
 function priceAuditPendingTitle(pending, short, paperPromos) {
   const n = pending.length, counts = {};
@@ -16918,22 +16873,8 @@ function priceAuditActionCardHtml(r, paperPromos) {
   const paperPromo = r.result === 'difference' && paperPromos ? paperPromos.get(String(r.productId)) || null : null; // v418
   const shell = '<article data-price-row="' + htmlEscape(r.id) + '" data-price-result="' + htmlEscape(r.result || r.capability) +
     '" class="rounded-xl border-2 ' + (r.result === 'difference' ? 'border-rose-200' : 'border-amber-200') + ' p-3 mt-3 bg-white">';
-  if (r.choice) return shell + priceAuditChoiceHtml(r) + '</article>';
-  if (r.capability === 'unidentified' && r.newProduct) return shell + priceAuditNewProductHtml(r) + '</article>';
-  if (r.capability === 'unidentified') {
-    const candidate = r.identityConfirmation, source = aiSourceRow(r.documentIndex, r.rowIndex);
-    const confirm = candidate && source ? '<div class="font-black text-base text-amber-900">זה המוצר שמופיע בשורה?</div>' +
-      '<div class="font-black text-lg mt-2">' + htmlEscape(candidate.productName) + '</div><div class="text-xs text-slate-600" dir="ltr">' + htmlEscape(candidate.barcode) + '</div>' +
-      '<p class="mt-2">בדוק את השם או הברקוד בנייר, ואז אשר את המוצר.</p>' + aiSourceRowHtml(r.documentIndex, r.rowIndex, { uncertain: true }) +
-      '<button data-role="price-confirm-identity" data-doc="' + r.documentIndex + '" data-row="' + r.rowIndex + '" data-candidate-id="' + htmlEscape(candidate.productId) +
-      '" data-candidate-barcode="' + htmlEscape(candidate.barcode) + '" data-review-token="' + htmlEscape(priceAuditIdentityReviewToken(source, candidate)) +
-      '" class="btn-tap w-full rounded-xl bg-blue-600 text-white py-3 mt-3 font-black">כן, זה המוצר שבשורה</button>' :
-      // v419: בלי מועמד — הצעות לפי המחיר והספרות שנקראו (עם "זה המוצר"), ובחירה מהמאגר; עד 418 רק "הקלד את הברקוד"
-      '<div class="font-black text-base text-amber-900">איזה מוצר מופיע בשורה?</div><p class="mt-2">בדוק בתעודה איזה מוצר מודפס בשורה הזאת, ובחר אותו.</p>' +
-      aiSourceRowHtml(r.documentIndex, r.rowIndex, { uncertain: true }) + (source ? priceAuditIdentityGuessesHtml(source) : '');
-    return shell + confirm + priceAuditPickSearchButton(r.documentIndex, r.rowIndex, !!(candidate && source)) +
-      aiManualPaperBarcodeButton(r.documentIndex, r.rowIndex, candidate && source ? '' : 'או הקלד את הברקוד שמודפס בשורה') + '</article>';
-  }
+  // v430: מוצר לא מזוהה — רק הברקוד והשורה, בלי הצעות ובלי שם משוער (priceAuditUnknownRowHtml)
+  if (r.choice || r.capability === 'unidentified') return shell + priceAuditUnknownRowHtml(r) + '</article>';
   const difference = r.result === 'difference';
   const promoGap = difference && r.promo && r.promo.pct > 0 && r.expectedOptions.length === 1 && r.expectedOptions[0].unitDifference > 0;
   const missingPromo = promoGap && Math.abs(r.comparisonPrice - r.catalogBasePrice) <= .020000001;
@@ -20436,7 +20377,7 @@ function priceAuditConfirmIdentity(documentIndex, rowIndex, productId, barcode, 
     checked && checked.result === 'difference' ? 'המוצר אושר. נמצא פער במחיר שמופיע ברשימה.' : 'המוצר אושר. פרטי הבדיקה שעוד חסרים מופיעים ברשימה.', null, null, 3200);
   return true;
 }
-async function aiEnterPrintedBarcode(documentIndex, rowIndex) {
+async function aiEnterPrintedBarcode(documentIndex, rowIndex, preset) {
   const source = aiSourceRow(documentIndex, rowIndex);
   if (!source || aiScanBusy) return false;
   const response = aiScanResponse, signature = JSON.stringify(source.mapped);
@@ -20444,7 +20385,8 @@ async function aiEnterPrintedBarcode(documentIndex, rowIndex) {
     const now = aiSourceRow(documentIndex, rowIndex);
     return !aiScanBusy && aiScanResponse === response && now && now.doc === source.doc && now.mapped === source.mapped && JSON.stringify(now.mapped) === signature;
   };
-  const entered = await showInputModal({ title: 'הקלדת ברקוד מהתעודה',
+  // v430: "הברקוד נכון" — הברקוד שבכרטיס, בלי הקלדה ובלי שאלה נוספת
+  const entered = preset ? preset : await showInputModal({ title: 'הקלדת ברקוד מהתעודה',
     msg: source.title + '\n' + source.position + '\nהקלד את הברקוד המלא שמודפס בשורה, 8 או 13 ספרות. המוצר יוצג לאישור לפני השיוך.',
     inputMode: 'numeric', value: '', placeholder: 'ברקוד מלא מהשורה', okText: 'מצא מוצר' });
   if (entered == null) return false;
@@ -20454,8 +20396,13 @@ async function aiEnterPrintedBarcode(documentIndex, rowIndex) {
   const matches = aiCatalogBarcodeMatches(barcode, false);
   if (matches.length > 1) { showToast('הברקוד שייך ליותר ממוצר אחד במאגר. יש לתקן את הכפילות.', null, null, 4200); return false; }
   // v404: ברקוד שאינו במאגר — זה מוצר חדש. עד כאן ההקלדה נעצרה כאן ב"הברקוד לא נמצא במאגר", בלי דרך הלאה.
-  if (!matches.length) return aiOfferNewProductForRow(source, barcode, isCurrent);
+  if (!matches.length) return aiOfferNewProductForRow(source, barcode, isCurrent, !!preset);
   const productId = String(matches[0].product.id);
+  if (preset) {
+    aiApplyManualPaperBarcode(source.mapped, barcode, productId);
+    showToast('שויך: ' + matches[0].product.name, null, null, 2800);
+    return true;
+  }
   showConfirm('זה המוצר שמופיע בשורה?', source.title + '\n' + source.position + '\n\n' + matches[0].product.name + '\nברקוד: ' + barcode, 'כן, שייך לשורה', () => {
     const fresh = aiCatalogBarcodeMatches(barcode, false);
     if (!isCurrent() || fresh.length !== 1 || String(fresh[0].product.id) !== productId) {
@@ -20491,18 +20438,20 @@ function aiApplyManualPaperBarcode(row, barcode, productId) {
 // כשזה בדיוק הברקוד שהסריקה אימתה — המסלול הקיים (aiOpenUnknownProduct: נעילה, בדיקה בענן, כל השורות עם אותו ברקוד);
 // אחרת — מוצר חדש עם הברקוד שהוקלד, והשורה משויכת אליו כמו ברקוד שהוקלד למוצר קיים (aiCompleteManualNewProduct).
 // השורה אינה משתנה עד שהמוצר נשמר.
-function aiOfferNewProductForRow(source, barcode, isCurrent) {
+function aiOfferNewProductForRow(source, barcode, isCurrent, direct) {
   const documentIndex = source.documentIndex, rowIndex = source.rowIndex;
   const scanned = aiVerifiedUnknownProductData(source.mapped, { allowCatalogExisting: true });
   const sameAsScan = scanned.ok && scanned.barcode === barcode;
-  const printed = String(source.row.description || '').trim() || 'תיאור לא קריא';
-  showConfirm('הברקוד הזה עוד לא קיים במאגר', source.title + '\n' + source.position + '\n\nברקוד: ' + barcode + '\nבשורה: ' + printed +
-    '\n\nאם הקלדת נכון — זה מוצר חדש. מוסיפים אותו פעם אחת, והשורה תשויך אליו.' + (sameAsScan ? '' : '\nאם טעית בספרה — בטל והקלד שוב.'), 'הוסף מוצר חדש', () => {
+  const open = () => {
     if (!isCurrent()) { showToast('התעודה השתנתה. פתח שוב את השורה שברצונך לתקן.', null, null, 3800); return; }
     if (aiCatalogBarcodeMatches(barcode, false).length) { showToast('בינתיים נוסף למאגר מוצר עם הברקוד הזה. הקלד את הברקוד שוב כדי לשייך אותו.', null, null, 4200); return; }
     if (sameAsScan) aiOpenUnknownProduct(documentIndex, rowIndex);
     else aiOpenManualNewProduct(documentIndex, rowIndex, barcode);
-  });
+  };
+  // v430: "הברקוד נכון" — העובד כבר בדק את הברקוד מול הנייר: ישר לחלון "מוצר חדש"
+  if (direct) { open(); return true; }
+  // v430: בלי השם שנקרא — הוא לא בהכרח השם שבנייר
+  showConfirm('מוצר חדש?', 'הברקוד ' + barcode + ' לא במאגר.' + (sameAsScan ? '' : '\nטעית בספרה? בטל והקלד שוב.'), 'הוסף מוצר חדש', open);
   $('confirmMsg').classList.add('whitespace-pre-line');
   return true;
 }
@@ -20616,7 +20565,7 @@ function aiOpenUnknownProduct(documentIndex, rowIndex) {
   if (existing.length === 1) return aiCompleteUnknownProduct(existing[0].product, aiUnknownProductCreateContext);
   openProdModal(null, false, unknown.barcode, 'ai_unknown');
   setAiUnknownProductBarcodeLock(true, unknown.barcode);
-  $('prod_name').value = unknown.name;
+  $('prod_name').value = aiRowAgreedName(row); // v430: ריק כשהקריאות לא הסכימו על השם
   $('prod_price').value = unknown.safeUnitPrice;
   updateProdRecHint();
   const nameInput = $('prod_name'); if (nameInput) { nameInput.focus(); if (nameInput.select) nameInput.select(); }
@@ -28654,7 +28603,6 @@ app.addEventListener('click', (e) => {
   if (role === 'ai-open-source-row') { aiOpenSourceRowPage(parseInt(t.dataset.doc, 10), parseInt(t.dataset.row, 10)); return; }
   if (role === 'price-confirm-identity') { priceAuditConfirmIdentity(Number(t.dataset.doc), Number(t.dataset.row), t.dataset.candidateId, t.dataset.candidateBarcode, t.dataset.reviewToken); return; }
   // v419: שורה שהמוצר שלה לא זוהה — הצעה ("זה המוצר"), בחירה מהמאגר, וביטול הבחירה
-  if (role === 'price-pick-product') { priceAuditPickProduct(Number(t.dataset.doc), Number(t.dataset.row), id, t.dataset.reviewToken); return; }
   if (role === 'price-pick-search') { openPriceAuditProductPicker(Number(t.dataset.doc), Number(t.dataset.row)); return; }
   if (role === 'price-pick-undo') { priceAuditUndoPick(Number(t.dataset.doc), Number(t.dataset.row)); return; }
   if (role === 'price-confirm-paper') { priceAuditConfirmPaper(Number(t.dataset.doc), Number(t.dataset.row), t.dataset.reviewToken); return; }
@@ -28664,6 +28612,7 @@ app.addEventListener('click', (e) => {
   if (role === 'price-complete-carton') return priceAuditCompleteCarton(Number(t.dataset.doc), Number(t.dataset.row), id);
   // v418: "פתח מבצע" — מבצע שבתעודה ואינו במערכת: בקליטה (בלי data-receipt) או מכרטיס התעודה בהיסטוריה
   if (role === 'paper-promo-open') { openPaperPromoSheet(id, t.dataset.receipt || null); return; }
+  if (role === 'price-row-barcode-ok') { aiEnterPrintedBarcode(parseInt(t.dataset.doc, 10), parseInt(t.dataset.row, 10), String(t.dataset.barcode || '')); return; } // v430
   if (role === 'ai-manual-paper-barcode') { aiEnterPrintedBarcode(parseInt(t.dataset.doc, 10), parseInt(t.dataset.row, 10)); return; }
   if (role === 'ai-confirm-barcode-suggestion') { aiConfirmBarcodeSuggestion(parseInt(t.dataset.doc, 10), parseInt(t.dataset.row, 10)); return; }
   if (role === 'ai-confirm-name-candidate') { aiConfirmNameCandidate(parseInt(t.dataset.doc, 10), parseInt(t.dataset.row, 10), t.dataset.candidateId); return; }

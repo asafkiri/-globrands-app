@@ -108,7 +108,7 @@ test('1. the field case: one photo split into two parts is "עמוד 1 מתוך 
   assert.deepEqual(positions(c), ONE_PAGE);
   // The card the owner saw: the field row's place on the paper, and the photo is the photo's (the part the row is in)
   const card = cardOf(c, 2);
-  assert.match(card, /איפה לבדוק\? תעודה מס׳ 407300217891 סכום לפני מע״מ: ₪399\.94 · 64 יחידות בתעודה · תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הקריאה נקרא:/);
+  assert.match(card, /איפה לבדוק\? תעודה מס׳ 407300217891 סכום לפני מע״מ: ₪399\.94 · 64 יחידות בתעודה · תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הקריאה כמות בשורה/);
   assert.doesNotMatch(card, /מתוך 2/);
   assert.match(c.run('aiSourceRowHtml(0, 2)'), /alt="צילום תעודה מס׳ 407300217891 — עמוד 1"/);
   assert.equal(c.run('aiBarcodeSuggestionPage({ documentIndex: 0, sourcePage: aiSourceRow(0, 4).page }).page.dataUrl'), 'data:image/jpeg;base64,UEFSVA1', 'row 5 is in the bottom part');
@@ -127,7 +127,7 @@ test('2. after the phone closed and reopened, the same numbering comes from the 
   assert.deepEqual(json(again, '[aiScanDocuments[0].restoredPageCount, aiScanResponse.perDocument[0].cropReasons, aiScanResponse.perDocument[0].photoQuality.map(q => q.splitPart + "/" + q.splitParts)]'),
     [2, ['split', 'split'], ['1/2', '2/2']]);
   assert.deepEqual(positions(again), ONE_PAGE);
-  assert.match(cardOf(again, 2), /תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הקריאה נקרא:/);
+  assert.match(cardOf(again, 2), /תעודה 1 בקליטה עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 6 לפי סדר הקריאה כמות בשורה/);
   assert.equal(again.run('aiPaperPageCount(0)'), 1);
 });
 

@@ -214,19 +214,17 @@ if(supplier==='yotvata'){
   assert.match(html,/המחירים תואמים ✓/);
   assert.equal(requests(c),1);
  });
- test('yotvata: two equally valid reads are put to the user as a choice',async()=>{
+ test('yotvata: two equally valid reads are put to the user as the barcode in the row, with no product guesses',async()=>{
   const row=priced(conflictRow({barcodeObserved:'7290000000008',barcodeInitialObserved:'7290000000008',
    barcodeRetryObserved:'7290000000015',
    barcodeRetryConflictInitialCandidate:'7290000000008',barcodeRetryConflictRetryCandidate:'7290000000015'}),9);
   const data=fixture({rows:[row]}),c=create(data);
   const html=await scan(c,data,{completeDate:false});
   assert.equal(report(c).rows[0].capability,'unidentified');
-  assert.match(html,/איזה מוצר מופיע בשורה הזו\?/);
-  // Both candidates are offered by name and barcode, with the paper line beside
-  // them, and neither is preselected.
-  assert.match(html,/data-role="ai-confirm-name-candidate"[^>]*data-candidate-id="milk"/);
-  assert.match(html,/data-role="ai-confirm-name-candidate"[^>]*data-candidate-id="coffee"/);
-  assert.match(html,/שורה לא ברורה/);
+  // v430: the barcode read in the row and the paper line; no candidate products and no read name
+  assert.match(html,/data-unknown-row[^>]*>מוצר לא מזוהה</);
+  assert.match(html,/data-row-barcode[^>]*>7290000000008</);
+  assert.doesNotMatch(html,/data-role="ai-confirm-name-candidate"|שורה לא ברורה/);
   assert.equal(requests(c),1);
  });
  test('yotvata: choosing a candidate closes the row without another scan',async()=>{
@@ -290,7 +288,7 @@ if(supplier==='yotvata'){
   // Default day is the receiving day, inside the promotion — both candidates can
   // explain a printed 8, so the app refuses to guess and asks.
   assert.equal(decision(),'undecided');
-  assert.match(view(c),/בחר רק אם המוצר תואם לנייר/);
+  assert.match(view(c),/data-unknown-row/);
   // The user says the note is from 31.8, before the promotion started. The promo
   // item would have cost 10 that day, so only the plain item explains the price.
   c.run("priceAuditSetDate(0,'2026-08-31')");
@@ -334,9 +332,8 @@ if(supplier==='yotvata'){
   assert.equal(r.capability,'unidentified');
   assert.equal(r.choice.kind,'name');
   assert.match(r.reason,/השם המודפס מתאים לכמה מוצרים/);
-  assert.match(html,/איזה מוצר מופיע בשורה הזו\?/);
-  assert.match(html,/data-role="ai-confirm-name-candidate"[^>]*data-candidate-id="milk"/);
-  assert.match(html,/data-role="ai-confirm-name-candidate"[^>]*data-candidate-id="coffee"/);
+  assert.match(html,/data-unknown-row/);
+  assert.doesNotMatch(html,/data-role="ai-confirm-name-candidate"/);
   // Until it is answered the scan stays invalid — that is what locked the note.
   c.run('aiScanEvaluation=aiEvaluateInvoiceScan(aiScanResponse)');
   assert.equal(c.run('aiScanEvaluation.barcodeSuggestions.length'),1);

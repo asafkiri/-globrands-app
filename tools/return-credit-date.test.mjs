@@ -94,7 +94,7 @@ test('כותרת הדוח סופרת קליטות וחזרות, והכרטיס �
 
 test('הגרסה עלתה (406 ומעלה), כולל ה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '429'/); // גרסה 429: שליחה חוזרת
+  assert.match(html, /const APP_VERSION = '430'/); // גרסה 430: מוצר לא מזוהה
   assert.match(html, /APP_VERSION_LABEL = 'v' \+ APP_VERSION \+ '_line_clear'/);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v429/);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v430/);
 });

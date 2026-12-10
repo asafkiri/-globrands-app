@@ -158,11 +158,11 @@ test('the full backup opens with a plain summary: a line per receipt, counts and
 test('the receiving panel says what to do: a product choice, a check against the paper, a price gap — one kind, or each kind counted', () => {
   const c = runtime();
   const title = (rows, short) => { c.context.rowsFixture = rows; return c.run('priceAuditPendingTitle(rowsFixture, ' + !!short + ')'); };
-  assert.equal(title([{ choice: {} }]), 'נשארה שורה אחת לבחירת מוצר');
-  assert.equal(title([{ capability: 'unidentified' }, { choice: {} }]), 'נשארו 2 שורות לבחירת מוצר');
+  assert.equal(title([{ choice: {} }]), 'נשארה שורה אחת עם מוצר לא מזוהה');
+  assert.equal(title([{ capability: 'unidentified' }, { choice: {} }]), 'נשארו 2 שורות עם מוצר לא מזוהה');
   assert.equal(title([{ modelReviewIssues: ['quantity'], capability: 'partial' }]), 'נשארה שורה אחת לבדיקה מול הנייר');
   assert.equal(title([{ result: 'difference', capability: 'checkable' }], true), 'שורה אחת עם פער מחיר');
-  assert.equal(title([{ choice: {} }, { modelReviewIssues: ['unitPriceExVat'] }, { capability: 'missing_catalog_price' }]), 'נשארו 3 שורות לטיפול: 1 לבחירת מוצר · 1 לבדיקה מול הנייר · 1 להשלמת מחיר במאגר');
+  assert.equal(title([{ choice: {} }, { modelReviewIssues: ['unitPriceExVat'] }, { capability: 'missing_catalog_price' }]), 'נשארו 3 שורות לטיפול: 1 עם מוצר לא מזוהה · 1 לבדיקה מול הנייר · 1 להשלמת מחיר במאגר');
   assert.deepEqual(['quantity', 'unitPriceExVat', 'lineTotalExVat'].map(f => c.run('priceAuditPlainCheckTitle(' + JSON.stringify([f]) + ')')),
     ['בדוק את הכמות מול הנייר', 'בדוק את המחיר והסכום מול הנייר', 'בדוק את המחיר והסכום מול הנייר']);
   assert.equal(c.run('priceAuditPlainCheckTitle(["quantity","lineTotalExVat","identity"])'), 'בדוק את הכמות והמחיר מול הנייר');
