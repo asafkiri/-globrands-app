@@ -180,17 +180,16 @@ test('EAN-8 consensus needs no user approval and survives draft restoration', ()
   assert.equal(report(runtime('yotvata',{data,storage:c.storage})).rows[0].result,'match');
 });
 
-test('saved v146 identity disputes show a working product approval for EAN-8 and EAN-13, with no price question', async () => {
+test('saved v146 identity disputes show the barcode with "הברקוד נכון" for EAN-8 and EAN-13, with no price question', async () => {
   for (const barcode of ['72940754','7290000000008']) {
     const {c,data}=setup({consensus:true,issues:['identity'],barcode});
     c.run("aiScanResponse.scan.documents[0].rows[0].barcodeMatchMethod='exact_full'");
     const before=c.run('JSON.stringify(paperRowValues(aiSourceRow(0,0).row))');
     assert.equal(report(c).rows[0].capability,'unidentified');
-    assert.match(html(c),/data-role="price-confirm-identity"/);
-    assert.doesNotMatch(html(c),/data-role="paper-row-edit"/);
-    const candidate=report(c).rows[0].identityConfirmation;c.context.candidate=candidate;
-    const token=c.run('priceAuditIdentityReviewToken(aiSourceRow(0,0),candidate)');
-    await c.click('price-confirm-identity','',{doc:'0',row:'0',candidateId:candidate.productId,candidateBarcode:barcode,reviewToken:token});
+    assert.match(html(c),new RegExp('data-role="price-row-barcode-ok"[^>]*data-barcode="'+barcode+'"'));
+    assert.doesNotMatch(html(c),/data-role="paper-row-edit"|data-role="price-confirm-identity"/);
+    await c.click('price-row-barcode-ok','',{doc:'0',row:'0',barcode});
+    await Promise.resolve();
     assert.equal(c.run('priceAuditPendingRows(receiptPriceAudit()).length'),0);
     assert.equal(c.run('JSON.stringify(paperRowValues(aiSourceRow(0,0).row))'),before);
     assert.equal(report(runtime('yotvata',{data,storage:c.storage})).rows[0].result,'match');

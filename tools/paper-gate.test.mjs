@@ -139,6 +139,8 @@ function button(html, role) {
   return data;
 }
 const tap = (r, html, role) => { const d = button(html, role); return r.click(role, d.id, d); };
+// v430: the unknown row is identified by its barcode from the paper (cottage, 7290011194246) — no product guesses
+const identify = (r, barcode = '7290011194246') => r.run(`aiEnterPrintedBarcode(0, 1, '${barcode}')`);
 function closeNormal(r) {
   if (!r.run('!!pendingReceipt')) r.click('ai-apply');
   assert.ok(r.run('!!pendingReceipt'), json(r, 'aiScanEvaluation && aiScanEvaluation.errors')?.join(';'));
@@ -181,7 +183,7 @@ test('1. התעודה נקראה ושורה אחת מחכה לזיהוי: החל
   assert.match(text, /התעודה נקראה · 3 שורות · 22 יח׳ צריך רק לאשר שורה אחת — ואז ממשיכים לקלוט בשורה הזאת האפליקציה לא הייתה בטוחה במה שכתוב בתעודה\. היא כאן למטה: בוחרים את המוצר, או מאשרים שהמספרים נכונים\. מיד אחרי זה הבדיקה שורה-שורה נפתחת לבד, וממשיכים לקלוט את הסחורה\. מה שכבר נסרק נשמר: מוצר אחד · 12 יח׳ — יסומן ברשימה כשהיא תיפתח\. שום דבר לא חסר — עוד לא נספר כלום\./);
   for (const role of ['rc-quantity-lines', 'rc-quantity-all', 'rc-quantity-differences', 'rc-quantity-none']) assert.doesNotMatch(html, new RegExp('data-role="' + role + '"'), 'אין כפתור בדיקה שעוד אינו יכול לפעול: ' + role);
   assert.ok(html.indexOf('data-paper-gate') < html.indexOf('data-price-audit'), 'הכרטיס מעל השורות');
-  assert.match(text, /נשארה שורה אחת לבחירת מוצר איזה מוצר מופיע בשורה\?/, 'הפאנל שמתחת לכרטיס — בלי פסקת הסבר שנייה');
+  assert.match(text, /נשארה שורה אחת עם מוצר לא מזוהה מוצר לא מזוהה ברקוד בשורה 7290110194246/, 'הפאנל שמתחת לכרטיס — בלי פסקת הסבר שנייה');
   assert.doesNotMatch(text, /מוצגות רק השורות שנותרו לטיפול/);
   assert.doesNotMatch(gateText(c), /חוסר|חסרות|חסר ₪|חסר \d/, 'הכרטיס אינו מדווח על חוסר — רק "שום דבר לא חסר"');
   assert.doesNotMatch(c.node('app').innerHTML, /data-ai-finding|חויבו \d+ יח׳ בתעודה ולא נסרקה/, 'ואין במסך כרטיסי חוסר של מסך ההשוואה');
@@ -210,7 +212,7 @@ test('2. בזמן שהשורות מחכות: הכפתור הכחול וכל אח
 
 test('3. הזיהוי הושלם — הרשימה נפתחת לבד עם מה שנסרק; והתעודה השמורה זהה לקליטה שבה המוצר זוהה מההתחלה', async () => {
   const c = await gated();
-  tap(c, cardOf(c, 1), 'price-pick-product'); runQueued(c);
+  await identify(c); runQueued(c);
   assert.equal(c.run('receiptPaperGate()'), null, 'אין עוד מה להשלים');
   assert.equal(modalOpen(c), true, 'הרשימה נפתחה לבד');
   assert.equal(c.run('receiptQuantityIntent'), null, 'הבחירה מומשה');
@@ -230,9 +232,9 @@ test('3. הזיהוי הושלם — הרשימה נפתחת לבד עם מה ש
   click(plain, { lineMark: '0:1:ok' }); click(plain, { lineMark: '0:2:ok' }); finish(plain); await settle();
   const expected = await save(plain);
   assert.deepEqual(items(saved), items(expected)); assert.equal(saved.status, expected.status); assert.equal(saved.totalExVat, expected.totalExVat);
-  // הבחירה מהמאגר נרשמת בתעודה בשמה
+  // הברקוד מהנייר נרשם בתעודה בשמו
   const mapping = saved.aiAudit.confirmedMappings.find(m => m.rowIndex === 1);
-  assert.equal(mapping.confirmationSource, 'manual_catalog_pick'); assert.equal(mapping.selectedProductId, 'cottage'); assert.equal(mapping.enteredBarcode, null);
+  assert.equal(mapping.confirmationSource, 'manual_paper_barcode'); assert.equal(mapping.productId, 'cottage'); assert.equal(mapping.enteredBarcode, '7290011194246');
 });
 
 test('4. שורה לבדיקה מול הנייר: "כן, הכמות והמחיר נכונים לפי הנייר" מעדכן את הכרטיס — והרשימה נפתחת לבד אחרי האחרונה', async () => {
@@ -264,7 +266,7 @@ test('5. נבחר "הכל הגיע כמו בתעודה": הכרטיס אומר �
   assert.match(gateText(c), /מיד אחרי זה תופיע לבד השאלה "הכל הגיע כמו בתעודה\?"\./);
   assert.doesNotMatch(gateText(c), /מה שכבר נסרק/, 'לא נסרק דבר');
   assert.equal(c.run('testConfirms.length'), 0);
-  tap(c, cardOf(c, 1), 'price-pick-product'); runQueued(c);
+  await identify(c); runQueued(c);
   assert.equal(c.run('testConfirms.length'), 1, 'השאלה הופיעה לבד');
   assert.equal(c.run('testConfirms[0].title'), 'הכל הגיע כמו בתעודה?');
   assert.match(c.run('testConfirms[0].message'), /תעודת ספק 9074000379 · ₪102\.60 · 3 שורות · 22 יח׳/);
@@ -280,14 +282,14 @@ test('6. טיוטה מגרסה 418 שנעצרה לפני הרשימה: הבחי�
   assert.equal(c.run('receiptQuantityIntent'), 'lines', 'הרשימה עוד חייבת לעלות');
   assert.match(gateText(c), /מיד אחרי זה הבדיקה שורה-שורה נפתחת לבד, וממשיכים לקלוט את הסחורה\./);
   assert.equal(c.run('currentView'), 'receiving');
-  tap(c, cardOf(c, 1), 'price-pick-product'); runQueued(c);
+  await identify(c); runQueued(c);
   assert.equal(modalOpen(c), true); assert.deepEqual(marks(c), ['milk:ok,cottage:,yogurt:']);
   // בלי בדיקה ממתינה הבחירה אינה מומצאת: הכרטיס אומר שיבחרו אחר כך, ואחרי השורה — כפתורי הבדיקה
   const d = await gated('all');
   d.run('receiptQuantityIntent = null; saveReceiptDraft(); renderReceiving()'); runQueued(d);
   assert.equal(d.run('receiptQuantityIntent'), null);
   assert.match(gateText(d), /אחרי זה בוחרים איך לבדוק את הכמויות\./);
-  tap(d, cardOf(d, 1), 'price-pick-product'); runQueued(d);
+  await identify(d); runQueued(d);
   assert.equal(modalOpen(d), false); assert.equal(d.run('testConfirms.length'), 0);
   assert.match(app(d), /data-role="rc-quantity-lines"/, 'כפתורי הבדיקה חזרו');
   // "שנה את הבדיקה" בזמן הקריאה: הבדיקה הממתינה נמחקת, ומה שנסרק בה נשאר בספירה
@@ -354,74 +356,7 @@ test('8. מסך ההשוואה: "כן, כך כתוב בתעודה — שמור �
   assert.equal(c.run('currentView'), 'reconcile');
 });
 
-test('9. ההצעות לשורה שלא זוהתה: מחיר זהה וספרות קרובות; מחיר מבצע חלש יותר; בלי ראיה — בלי הצעה; והכרטיס', async () => {
-  const c = await gated();
-  const guesses = () => json(c, 'priceAuditIdentityGuesses(aiScanResponse.scan.documents[0].rows[1])');
-  // קוטג׳: המחיר זהה (2), והברקוד שנקרא נבדל משלו בשתי ספרות (1)
-  assert.deepEqual(guesses().list.map(g => [g.productId, g.points, g.byPrice, g.nearOnly]), [['cottage', 3, true, true]]);
-  assert.equal(guesses().more, 0);
-  const html = cardOf(c, 1), text = strip(html);
-  assert.match(text, /^איזה מוצר מופיע בשורה\? בדוק בתעודה איזה מוצר מודפס בשורה הזאת, ובחר אותו\./);
-  assert.match(text, /נקרא: סקי 5% 250 גרם — ייתכן שהשם שגוי/);
-  assert.match(text, /אולי זה המוצר\? בחר רק אם זה השם שמודפס בשורה שבתעודה: קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה \(₪5\.10\) · הברקוד שנקרא קרוב לשלו · 7290011194246 זה המוצר בחר מוצר מהמאגר או הקלד את הברקוד שמודפס בשורה$/);
-  assert.equal(button(html, 'price-pick-product').id, 'cottage');
-  assert.match(html, /data-role="price-pick-search"/); assert.match(html, /data-role="ai-manual-paper-barcode"/);
-  // מוצר נוסף באותו מחיר, בלי ספרות — מוצג אחרי החזק (הפרש של נקודה אחת); מוצר שרק מחיר המבצע שלו מתאים — רעש ליד השניים
-  c.run(`products.push({ id: 'ski', name: 'גבינה סקי 5%', barcode: '7290000000060', price: 5.1 });
-    promos.push({ id: 'p-soy', name: 'סויה', pct: 15, minQty: 1, minUnit: 'unit', cartonSize: null, type: 'receipt', productIds: ['soy'], start: '2026-11-01', end: '2026-11-30' });`);
-  assert.deepEqual(guesses().list.map(g => [g.productId, g.points, g.basis]), [['cottage', 3, 'catalog_base'], ['ski', 2, 'catalog_base']]);
-  assert.match(strip(cardOf(c, 1)), /אולי אחד מאלה\? בחר רק אם זה השם שמודפס בשורה שבתעודה: קוטג׳ 5% 250 גרם .* גבינה סקי 5% אותו מחיר כמו בשורה \(₪5\.10\) · 7290000000060 זה המוצר/);
-  // בלי השניים — מחיר המבצע (6 פחות 15% = 5.10) הוא ההצעה היחידה, והיא אומרת שזה מחיר מבצע
-  c.run(`products = products.filter(p => !['cottage', 'ski'].includes(p.id))`);
-  assert.deepEqual(guesses().list.map(g => [g.productId, g.points, g.basis]), [['soy', 1, 'active_promotion']]);
-  assert.match(strip(cardOf(c, 1)), /משקה סויה 500 מ״ל מחיר המבצע שלו הוא המחיר שבשורה \(₪5\.10\)/);
-  // שום דבר לא מצביע על מוצר — בלי הצעות, והכרטיס נשאר עם הבחירה מהמאגר והקלדת הברקוד
-  c.run(`promos.length = 0`);
-  assert.deepEqual(guesses(), { list: [], more: 0 });
-  const bare = cardOf(c, 1);
-  assert.doesNotMatch(bare, /data-identity-guesses|price-pick-product/);
-  assert.match(strip(bare), /בחר מוצר מהמאגר או הקלד את הברקוד שמודפס בשורה$/);
-  // יותר משלוש — שלוש, ו"יש עוד"
-  c.run(`for (let i = 0; i < 5; i++) products.push({ id: 'same' + i, name: 'מוצר ' + i, barcode: '72900000' + (1000 + i * 7), price: 5.1 })`); // 12 ספרות — בלי ספרת ביקורת של 13
-  const many = guesses();
-  assert.equal(many.list.length, 3); assert.equal(many.more, 2);
-  assert.match(strip(cardOf(c, 1)), /יש עוד 2 מוצרים שמתאימים — חפש במאגר\./);
-});
-
-test('10. "זה המוצר": השורה משויכת, נשמרת ושורדת רענון; לחיצה ישנה נדחית; מוצר שהברקוד שלו השתנה אינו משויך עוד', async () => {
-  const c = await gated();
-  const row = 'aiScanResponse.scan.documents[0].rows[1]', resolution = () => json(c, 'aiResolveInvoiceBarcode(' + row + ')');
-  const html = cardOf(c, 1), stale = button(html, 'price-pick-product');
-  // לחיצה על כפתור של שורה שהשתנתה מאז (הכמות תוקנה) — נדחית, עם הודעה
-  c.run(row + '.quantity = 7');
-  assert.equal(c.run(`priceAuditPickProduct(0, 1, 'cottage', ${JSON.stringify(stale.reviewToken)})`), false);
-  assert.equal(c.toasts.at(-1), 'השורה או המוצר השתנו. פתח שוב את השורה כדי לבחור.');
-  assert.equal(c.run(row + '.barcodeMatchMethod'), 'unresolved');
-  c.run(row + '.quantity = 6');
-  // מוצר שאינו במאגר / בלי ברקוד יחיד — נדחה
-  assert.equal(c.run(`priceAuditPickProduct(0, 1, 'nope', ${JSON.stringify(stale.reviewToken)})`), false);
-  // הלחיצה עצמה
-  tap(c, html, 'price-pick-product');
-  assert.equal(c.toasts.at(-1), 'המוצר שויך לשורה והמחיר תואם. השורה הוסרה מהרשימה.');
-  assert.equal(resolution().product.id, 'cottage'); assert.equal(resolution().method, 'user_confirmed');
-  const saved = json(c, row);
-  assert.equal(saved.barcodeUserConfirmedFromMethod, 'manual_catalog_pick'); assert.equal(saved.barcodeUserPicked, '7290011194246'); assert.equal(saved.barcode, '7290011194246');
-  assert.equal(saved.barcodeObserved, '7290110194246', 'מה שנקרא נשאר כמו שנקרא'); assert.equal(saved.description, 'סקי 5% 250 גרם');
-  assert.equal(saved.quantity, 6); assert.equal(saved.unitPriceExVat, 5.1);
-  assert.equal(json(c, 'receiptPriceAudit().rows[1]').result, 'match');
-  assert.equal(pendingTitle(c), '');
-  assert.equal(draft(c).aiScan.scan.documents[0].rows[1].barcodeUserConfirmedFromMethod, 'manual_catalog_pick', 'נשמר בטיוטה');
-  // לחיצה חוזרת על אותו כפתור (שורה שכבר זוהתה) — נדחית
-  assert.equal(c.run(`priceAuditPickProduct(0, 1, 'cottage', ${JSON.stringify(stale.reviewToken)})`), false);
-  // רענון
-  c.run('restoreReceiptDraft()');
-  assert.equal(resolution().product.id, 'cottage');
-  // הברקוד של המוצר השתנה במאגר אחרי הבחירה — השיוך אינו תקף עוד, והשורה חוזרת לבחירה
-  c.run(`products.find(p => p.id === 'cottage').barcode = '7290000000077'`);
-  assert.equal(resolution().product, undefined);
-  assert.match(resolution().error, /הברקוד שאושר אינו קיים במאגר|אינו תואם עוד לברקוד שלו/);
-  assert.equal(pendingTitle(c), 'נשארה שורה אחת לבחירת מוצר');
-});
+// 9–10 (419): ההצעות לשורה שלא זוהתה ו"זה המוצר" — הוסרו ב-430 (בעל העסק: ההצעות מבלבלות את העובדים).
 
 test('11. "בחר מוצר מהמאגר": חיפוש לפי מילים, ברקוד ומק״ט; אישור לפני השיוך; "חזרה לחיפוש"; ושורה שהשתנתה בינתיים', async () => {
   const c = await gated();
@@ -431,7 +366,8 @@ test('11. "בחר מוצר מהמאגר": חיפוש לפי מילים, ברקו
   c.click('price-pick-search', undefined, { doc: '0', row: '1' });
   assert.equal(json(c, 'pricePickState && [pricePickState.documentIndex, pricePickState.rowIndex, pricePickState.query, pricePickState.chosen]').join(), '0,1,,');
   // החלון: השורה, שדה החיפוש, וההצעה — עוד לפני שהוקלד דבר
-  assert.match(strip(body()), /^תעודה מס׳ 9074000379 · עמוד 1 מתוך 1 · שורה מודפסת 2 נקרא: סקי 5% 250 גרם — ייתכן שהשם שגוי 6 יח׳ × ₪5\.10 · סכום שורה ₪30\.60 אולי זה המוצר: קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה \(₪5\.10\) · הברקוד שנקרא קרוב לשלו · מק״ט 216962 · 7290011194246 לא זה\? הקלד למעלה חלק מהשם שמודפס בשורה\.$/);
+  // v430: בלי השם שנקרא ובלי "אולי זה המוצר"
+  assert.match(strip(body()), /^תעודה מס׳ 9074000379 · עמוד 1 מתוך 1 · שורה מודפסת 2 6 יח׳ × ₪5\.10 · סכום שורה ₪30\.60 הקלד חלק מהשם שמודפס בשורה, כמה ספרות מהברקוד, או את המק״ט\.$/);
   assert.match(body(), /id="pricePickSearch"[^>]*placeholder="חפש לפי שם, ברקוד או מק״ט"/);
   // מילים בכל סדר, בלי גרש; ספרות מהברקוד; מק״ט; ומה שאינו במאגר
   assert.match(search('250 קוטג'), /^קוטג׳ 5% 250 גרם אותו מחיר כמו בשורה · במאגר ₪5\.10 · מק״ט 216962 · 7290011194246$/);
@@ -470,7 +406,9 @@ test('11. "בחר מוצר מהמאגר": חיפוש לפי מילים, ברקו
 test('12. "בטל את הבחירה" מחזיר את השורה בדיוק למה שהייתה — והשורה חוזרת לרשימת הטיפול', async () => {
   const c = await gated();
   const row = 'aiScanResponse.scan.documents[0].rows[1]', before = json(c, row);
-  tap(c, cardOf(c, 1), 'price-pick-product'); runQueued(c);
+  c.click('price-pick-search', undefined, { doc: '0', row: '1' });
+  c.node('pricePickResults').onclick({ target: { closest: () => ({ dataset: { pickId: 'cottage' } }) } });
+  c.node('pricePickConfirm').onclick(); runQueued(c);
   assert.equal(modalOpen(c), true);
   c.run('closeReceiptQuantityReviewByUser()');
   const panel = c.run('receiptPriceAuditHtml()');
@@ -478,7 +416,7 @@ test('12. "בטל את הבחירה" מחזיר את השורה בדיוק למ�
   tap(c, panel, 'price-pick-undo'); runQueued(c);
   assert.deepEqual(json(c, row), before, 'בדיוק כמו לפני הבחירה');
   assert.equal(c.toasts.at(-1), 'הבחירה בוטלה. השורה חזרה לרשימה — בחר את המוצר מחדש.');
-  assert.equal(pendingTitle(c), 'נשארה שורה אחת לבחירת מוצר');
+  assert.equal(pendingTitle(c), 'נשארה שורה אחת עם מוצר לא מזוהה');
   assert.doesNotMatch(c.run('receiptPriceAuditHtml()'), /data-price-picked/);
   assert.match(gateText(c), /צריך רק לאשר שורה אחת — ואז ממשיכים לקלוט/, 'השער חזר — הרשימה מחכה שוב לשורה');
   // ביטול של שורה שלא נבחרה מהמאגר — לא עושה דבר
@@ -609,7 +547,7 @@ test('15. מהירות בלי שינוי בתשובות: ברקוד של מוצ�
   assert.ok(c.run('resolves') <= 3, 'בדיקת מחירים של שלוש שורות — לכל היותר זיהוי אחד לשורה: ' + c.run('resolves'));
   // ושינוי בשורה בין שני חישובים נראה: הבחירה מהמאגר משנה את התשובה של החישוב הבא
   assert.equal(json(c, 'receiptPriceAudit().rows[1]').productId, null);
-  tap(c, cardOf(c, 1), 'price-pick-product'); runQueued(c);
+  await identify(c); runQueued(c);
   assert.equal(json(c, 'receiptPriceAudit().rows[1]').productId, 'cottage');
 });
 
@@ -723,10 +661,10 @@ test('17. בדיקה שכבר התחילה ונבנית מחדש כי המוצר
   assert.equal(e.run('receiptLineNotice'), null); assert.deepEqual(marks(e), ['milk:ok,cottage:,cream:']);
 });
 
-test('18. הגרסה עלתה ל-429, כולל הכותרת וה-service worker', () => {
+test('18. הגרסה עלתה ל-430, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '429'/);
-  assert.match(html, /<title>הזמנות יטבתה - v429 שליחה חוזרת<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v429 שליחה חוזרת</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v429/);
+  assert.match(html, /const APP_VERSION = '430'/);
+  assert.match(html, /<title>הזמנות יטבתה - v430 מוצר לא מזוהה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v430 מוצר לא מזוהה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v430/);
 });

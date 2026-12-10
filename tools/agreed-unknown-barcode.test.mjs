@@ -121,14 +121,14 @@ test('1. המקרה מהשטח: כל הקריאות קראו 7290110576660, שא
   assert.deepEqual(pending(c), [{ row: 2, kind: 'new', barcode: GAMADIM }]);
   assert.ok([0, 1, 3, 4, 5].every(i => auditRow(c, i).result === 'match'), 'שאר השורות בתעודה נבדקות כמו קודם');
   const card = strip(cardOf(c));
-  assert.match(card, /^מוצר חדש — עוד לא קיים במאגר ברקוד בשורה 7290110576660 הברקוד הזה לא במאגר\. בדוק שהוא כמו בנייר, והוסף את המוצר\. השם לא נקרא בבירור — כתוב את השם שעל המוצר\. /);
+  // v430: רק הברקוד והשורה — בלי השם שנקרא ובלי הצעות
+  assert.match(card, /^מוצר חדש — לא במאגר ברקוד בשורה 7290110576660 בדוק שזה הברקוד שבנייר\. /);
   assert.match(card, /תעודה מס׳ 407300217891/);
-  assert.match(card, /נקרא: מעדן פאוץ ונ — ייתכן שהשם שגוי/, 'מה שנקרא בשורה מוצג כמו שהוא, עם הסימון שהשם לא ודאי');
-  assert.match(card, /הוסף את המוצר למאגר המוצר כבר במאגר — בחר אותו בנייר מודפס ברקוד אחר — הקלד אותו$/);
-  assert.doesNotMatch(card, /זה המוצר שמופיע בשורה|כן, זה המוצר|דנונה|פיסטוק|4\.40/);
+  assert.match(card, /הברקוד נכון בנייר כתוב ברקוד אחר$/);
+  assert.doesNotMatch(card, /נקרא:|מעדן פאוץ|זה המוצר|דנונה|פיסטוק|4\.40/);
   const html = cardOf(c);
-  assert.match(html, /data-role="ai-add-unknown-product" data-doc="0" data-row="2"/);
-  assert.match(html, /data-role="price-pick-search" data-doc="0" data-row="2"/);
+  assert.match(html, /data-role="price-row-barcode-ok" data-doc="0" data-row="2" data-barcode="7290110576660"/);
+  assert.doesNotMatch(html, /data-role="price-pick-search"/);
   assert.match(html, /data-role="ai-manual-paper-barcode"/);
   assert.match(html, /dir="ltr">7290110576660</, 'הברקוד מוצג משמאל לימין, כמו בנייר');
   assert.match(strip(c.run('receiptPriceAuditHtml()')), /^נשארה שורה אחת להוספת מוצר חדש /);
@@ -178,9 +178,8 @@ test('3. מוצר אחר במאגר באותו מחיר ועם שם דומה א�
   assert.equal(resolution(b).suggestion.nameAgreed, true);
   assert.deepEqual(pending(b), [{ row: 2, kind: 'new', barcode: GAMADIM }]);
   const card = strip(cardOf(b));
-  assert.match(card, /^מוצר חדש — עוד לא קיים במאגר גמדים פאוץ בטעם בננה ברקוד בשורה 7290110576660 /);
-  assert.doesNotMatch(card, /השם לא נקרא בבירור|ייתכן שהשם שגוי/);
-  b.click('ai-add-unknown-product', '', { doc: '0', row: '2' });
+  assert.match(card, /^מוצר חדש — לא במאגר ברקוד בשורה 7290110576660 /);
+  await b.click('price-row-barcode-ok', '', { doc: '0', row: '2', barcode: GAMADIM }); await Promise.resolve();
   assert.deepEqual(modal(b), { target: 'ai_manual_new', barcode: GAMADIM, locked: true, name: named, price: '3.9' });
 });
 
@@ -207,8 +206,8 @@ test('4. "המוצר כבר במאגר — בחר אותו" משייך מוצר 
   const typed = ean13('729011057667');
   d.run(`showInputModal = async () => '${typed}'`);
   assert.equal(await d.run('aiEnterPrintedBarcode(0, 2)'), true);
-  assert.equal(json(d, 'testConfirms.at(-1)').title, 'הברקוד הזה עוד לא קיים במאגר');
-  assert.match(json(d, 'testConfirms.at(-1)').message, /אם טעית בספרה — בטל והקלד שוב/);
+  assert.equal(json(d, 'testConfirms.at(-1)').title, 'מוצר חדש?');
+  assert.match(json(d, 'testConfirms.at(-1)').message, /טעית בספרה\? בטל והקלד שוב/);
   d.run('confirmCb()');
   assert.deepEqual(modal(d), { target: 'ai_manual_new', barcode: typed, locked: true, name: '', price: '3.9' });
   d.run("$('prod_name').value = 'גמדים פאוץ בטעם תות'");
@@ -299,10 +298,10 @@ test('6. השער (419): "בשורה הזאת יש מוצר שעוד לא קיי
   assert.equal(c.scanCalls, 1);
 });
 
-test('7. הגרסה עלתה ל-429, כולל הכותרת וה-service worker', () => {
+test('7. הגרסה עלתה ל-430, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '429'/);
-  assert.match(html, /<title>הזמנות יטבתה - v429 שליחה חוזרת<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v429 שליחה חוזרת</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v429/);
+  assert.match(html, /const APP_VERSION = '430'/);
+  assert.match(html, /<title>הזמנות יטבתה - v430 מוצר לא מזוהה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v430 מוצר לא מזוהה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v430/);
 });

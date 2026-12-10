@@ -115,14 +115,14 @@ test('rows in the service-153 format are new products: a card that says so and o
   assert.equal(auditRow(c, 3).result, 'match', 'the known product on the same paper is checked as before');
   const html = c.run('receiptPriceAuditHtml()'), text = strip(html);
   assert.match(text, /נשארו 3 שורות להוספת מוצר חדש/);
-  assert.equal((text.match(/מוצר חדש — עוד לא קיים במאגר/g) || []).length, 3);
-  assert.equal((html.match(/data-role="ai-add-unknown-product" data-doc="0" data-row="[012]"/g) || []).length, 3);
-  assert.match(text, /הוסף את המוצר למאגר/);
+  assert.equal((text.match(/מוצר חדש — לא במאגר/g) || []).length, 3);
+  // v430: "הברקוד נכון" opens the new-product window with the barcode in the row
+  assert.equal((html.match(/data-role="price-row-barcode-ok" data-doc="0" data-row="[012]"/g) || []).length, 3);
   assert.match(text, /7290119390519/, 'the barcode that was read is on the card');
-  assert.match(text, /בנייר מודפס ברקוד אחר — הקלד אותו/, 'typing the printed barcode stays available as the second way');
+  assert.match(text, /בנייר כתוב ברקוד אחר/, 'typing the printed barcode stays available as the second way');
   assert.doesNotMatch(text, /איזה מוצר מופיע בשורה/);
   assert.doesNotMatch(text, /ייתכן שהשם שגוי/);
-  assert.equal(c.run("priceAuditPendingTitle([{ newProduct: {} }, { choice: {} }])"), 'נשארו 2 שורות לטיפול: 1 להוספת מוצר חדש · 1 לבחירת מוצר');
+  assert.equal(c.run("priceAuditPendingTitle([{ newProduct: {} }, { choice: {} }])"), 'נשארו 2 שורות לטיפול: 1 להוספת מוצר חדש · 1 עם מוצר לא מזוהה');
   assert.equal(c.run("priceAuditPendingTitle([{ newProduct: {} }], true)"), 'שורה אחת להוספת מוצר חדש');
 });
 
@@ -156,12 +156,10 @@ test('typing the same barcode that was read asks once, then opens the same windo
   c.run(`showInputModal = async () => '${VEGAN_B}'`);
   assert.equal(await c.run('aiEnterPrintedBarcode(0, 1)'), true);
   const asked = lastConfirm(c);
-  assert.equal(asked.title, 'הברקוד הזה עוד לא קיים במאגר');
+  assert.equal(asked.title, 'מוצר חדש?');
   assert.equal(asked.label, 'הוסף מוצר חדש');
-  assert.match(asked.message, /תעודה מס׳ 200/);
-  assert.match(asked.message, /שורה מודפסת 2/);
-  assert.match(asked.message, /ברקוד: 7290119371600/);
-  assert.match(asked.message, /בשורה: משקה פרו ויגן/);
+  assert.match(asked.message, /הברקוד 7290119371600 לא במאגר/);
+  assert.doesNotMatch(asked.message, /משקה פרו ויגן/, 'v430: no read name');
   assert.doesNotMatch(asked.message, /טעית בספרה/, 'the scan read the same digits');
   assert.equal(c.run('prodAfterSaveTarget'), null, 'nothing opens before the answer');
   assert.equal(c.run('JSON.stringify(aiScanResponse)'), before);
@@ -187,7 +185,7 @@ test('typing a different barcode that is not in the catalog creates the product 
   const before = c.run('JSON.stringify(aiScanResponse)');
   c.run(`showInputModal = async () => '${typed}'`);
   assert.equal(await c.run('aiEnterPrintedBarcode(0, 2)'), true);
-  assert.match(lastConfirm(c).message, /אם טעית בספרה — בטל והקלד שוב/);
+  assert.match(lastConfirm(c).message, /טעית בספרה\? בטל והקלד שוב/);
   c.run('confirmCb()');
   assert.deepEqual(modal(c), { target: 'ai_manual_new', barcode: typed, locked: true, name: 'משקה חלב בטעם', price: '4.45' });
   assert.equal(c.run('JSON.stringify(aiScanResponse)'), before, 'the row changes only after the product is saved');

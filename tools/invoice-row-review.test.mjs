@@ -33,9 +33,9 @@ test('unnumbered source shows amount, page, ordinal, paper text and amounts with
   assert.match(view, /תעודה בסך ₪120\.00 לפני מע״מ/);
   assert.match(view, /24 יחידות בתעודה/);
   assert.match(view, /עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 4 לפי סדר הקריאה — לפני האחרונה/);
-  assert.match(view, /ייתכן שהשם שגוי/);
+  assert.doesNotMatch(view, /נקרא:/); // v430: no read name for a product that is not identified
   assert.match(view, /צילום העמוד אינו זמין במכשיר/);
-  assert.match(view, /מוצר אחר\? הקלד ברקוד/);
+  assert.match(view, /הקלד ברקוד מהנייר|בנייר כתוב ברקוד אחר/);
   assert.doesNotMatch(view, /שורה לא נקראה/);
   assert.equal(before, c.run('JSON.stringify(aiScanResponse)'));
   assert.equal(c.requests.length, 0);
@@ -111,7 +111,7 @@ test('cancelled, invalid, absent and duplicate barcodes never change the row', a
     const absent = entered === '7290000000039';
     assert.equal(await c.run('aiEnterPrintedBarcode(1,2)'), absent);
     if (absent) {
-      assert.equal(c.node('confirmTitle').textContent, 'הברקוד הזה עוד לא קיים במאגר');
+      assert.equal(c.node('confirmTitle').textContent, 'מוצר חדש?');
       c.run('hideConfirm()');
       assert.equal(c.run('prodAfterSaveTarget'), null);
     }

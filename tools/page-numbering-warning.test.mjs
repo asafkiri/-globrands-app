@@ -214,8 +214,10 @@ test('6. השער, כמו בשטח: שורה אחת לאישור — המוצר 
   assert.match(text, /2 התעודות נקראו · 6 שורות · 74 יח׳ צריך רק לאשר שורה אחת — ואז ממשיכים לקלוט/);
   assert.doesNotMatch(text, /הקריאה חלקית או שחסר עמוד/);
   assert.equal(c.toasts.at(-1), 'התעודות נקראו. צריך רק לאשר שורה אחת — ואז ממשיכים לקלוט.');
-  // בוחרים את המוצר — והרשימה שורה-שורה נפתחת לבד, עם היוגורט שנסרק בזמן הקריאה
-  tap(c, cardOf(c, 1, 0), 'price-pick-product'); runQueued(c);
+  // v430: מקלידים את הברקוד מהנייר — והרשימה שורה-שורה נפתחת לבד, עם היוגורט שנסרק בזמן הקריאה
+  assert.match(cardOf(c, 1, 0), /data-role="ai-manual-paper-barcode"/);
+  c.run("showInputModal = async () => '7290000000039'; showConfirm = (a, b, label, fn) => fn()");
+  await c.run('aiEnterPrintedBarcode(1, 0)'); runQueued(c);
   assert.equal(c.run('receiptPaperGate()'), null, 'אין עוד מה לאשר');
   assert.equal(modalOpen(c), true, 'הרשימה נפתחה לבד');
   assert.deepEqual(marks(c), ['milk:,cottage:,yogurt:ok,soy:', 'cream:,hummus:'], 'מה שנסרק מסומן בשורה שלו');
@@ -235,10 +237,10 @@ test('7. קליטה פתוחה שנשמרה בטלפון נפתחת מחדש מ�
   assert.equal(scans, 2, 'שתי סריקות, אחת לכל תעודה — רק בקליטה המקורית');
 });
 
-test('8. הגרסה עלתה ל-429, כולל הכותרת וה-service worker', () => {
+test('8. הגרסה עלתה ל-430, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '429'/);
-  assert.match(html, /<title>הזמנות יטבתה - v429 שליחה חוזרת<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v429 שליחה חוזרת</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v429/);
+  assert.match(html, /const APP_VERSION = '430'/);
+  assert.match(html, /<title>הזמנות יטבתה - v430 מוצר לא מזוהה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v430 מוצר לא מזוהה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v430/);
 });
