@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>הזמנות יטבתה - v428 קליטה פשוטה</title>
+    <title>הזמנות יטבתה - v429 שליחה חוזרת</title>
 
     <!-- PWA: התקנה כאפליקציה במסך מלא (אנדרואיד + אייפון) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -151,7 +151,7 @@
     <!-- תוכן ראשי -->
     <div id="draftHandoffBanner" class="max-w-3xl mx-auto px-4" aria-live="polite"></div>
     <main id="app" class="max-w-3xl mx-auto p-4"></main>
-    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v428 קליטה פשוטה</div>
+    <div id="verBadge" class="fixed bottom-1 left-2 text-[10px] font-black text-slate-300 z-[45] pointer-events-none select-none">v429 שליחה חוזרת</div>
 
     <!-- כפתור סיום הזמנה (צף) -->
     <div id="cartWrap" class="fixed bottom-6 inset-x-0 flex justify-center pointer-events-none px-4 z-20">
@@ -722,7 +722,7 @@ const draftHandoffs = {}, handoffFinalizing = {}, handoffFinishPlans = {};
 let handoffApplying = false, handoffUserEdit = false, receiptFinalizing = false;
 let localReceivingFinalizer = null, receiptLocalEpoch = 0, qtyReceiptEpoch = null, scanReceiptEpoch = null, scannerEpoch = 0;
 let orderDraftId = null, orderDraftNote = '';
-const APP_VERSION = '428'; // קליטה פשוטה
+const APP_VERSION = '429'; // שליחה חוזרת
 // v398: תווית הגרסה ביומן הפעולות ובקובץ הגיבוי (עד כאן מחרוזת קבועה שנשארה 'v396_second_strong_read')
 const APP_VERSION_LABEL = 'v' + APP_VERSION + '_line_clear';
 let receiptAnalysisCache = null, receiptAnalysisPending = null;
@@ -3107,7 +3107,7 @@ function handoffEventKind(t) {
   if(!t||!t.closest)return null;
   if(t.closest('#draftHandoffBanner'))return null;
   if(t.closest('#receiptSummaryModal,#receiptQuantityModal,#aiOrientationModal,#aiLiveCamModal'))return 'receiving';
-  if(t.closest('#sendModal'))return sendCtx&&sendCtx.type==='returns'?null:'order';
+  if(t.closest('#sendModal'))return sendCtx&&(sendCtx.type==='returns'||!sendCtx.resetCurrent)?null:'order'; // שליחה חוזרת לא נוגעת בטיוטה
   if(t.closest('#scanModal'))return scanPurpose==='receiving'||scanPurpose==='linecheck'?'receiving':null; // v408: גם הכרטיס שמעל המצלמה בבדיקה שורה-שורה
   if(t.closest('#qtyModal'))return qtyTarget==='receipt'?'receiving':null;
   return t.closest('#app,#confirmModal,#cartBtn')?handoffKind():null;
@@ -7434,10 +7434,13 @@ async function performSend(contact) {
     sendCtx=null;hideSend();receiptsHistoryFilter='all';setView('receiptsHistory');window.location.href=url;
     return;
   }
-  saveDraft();
-  const opId=orderDraftId || sendCtx.operationId || (sendCtx.operationId=makeOperationId('order'));
+  // שליחה חוזרת מההיסטוריה היא הזמנה חדשה ונפרדת — לא סוגרת את הטיוטה הפתוחה.
+  // עד עכשיו היא עברה דרך שמירת הטיוטה ונכשלה כשהטיוטה ריקה ("הפעולה לא אושרה").
+  if (resetCurrent) saveDraft();
+  const opId = (resetCurrent && orderDraftId) || sendCtx.operationId || (sendCtx.operationId = makeOperationId('order'));
   const data = { timestamp: Date.now(), sentTo: contact.name, items, operationId: opId };
-  const saved = await finishDraft('order',opId,data);
+  const saved = resetCurrent ? await finishDraft('order',opId,data)
+    : await runCloudTask('resend order', { op: 'set', path: dataPath('history', opId), data, operationId: opId });
   if (!saved) return;
   const msg = buildMessage(items, note);
   const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);

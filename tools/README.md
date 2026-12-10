@@ -64,6 +64,7 @@ node --test tools/scan-transport.test.mjs       # קריאה ששורדת נתק
 node --test tools/delivery-credit-auto-read.test.mjs  # זיכוי מהנהג נקרא אוטומטית אחרי אישור הצילום, כרטיס עם פעולה אחת (v364)
 node --test tools/credit-auto-attach.test.mjs   # זיכוי שהקריאה שלו אומתה מצורף לבד; שורת הסיבה כשלא; "תקן ברקוד" (v365)
 node --test tools/document-summary-review.test.mjs  # אימות סיכום תעודה רק על מחלוקת אמיתית, עם שם השדה ומה כל קריאה ראתה (v365)
+node --test tools/order-resend.test.mjs         # "שלח שוב" בהזמנות קודמות — הזמנה חדשה, בלי לגעת בטיוטה (v429)
 node --test tools/credit-service-contract.test.mjs  # החוזה מול שרת הסריקה האמיתי (yotvata-ai-scan v149) על זיכוי 22229080 מהגיבוי (v365)
 node --test tools/receipt-history-credit.test.mjs   # חוסר שהזיכוי מהנהג כיסה אינו מוצג כפתוח בכרטיס התעודה ובמסך העריכה (v369)
 node --test tools/return-approve.test.mjs          # אישור תעודת זיכוי בלחיצה אחת, בלי להקליד את הסכום (v371)
