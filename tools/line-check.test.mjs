@@ -91,13 +91,13 @@ test('1. הכפתור החדש בשני המסכים של הבדיקה הידנ�
   assert.equal(r.run('receiptCountingMode'), 'manual');
   const manual = r.run('receiptQuantityButtonsHtml()');
   assert.deepEqual([...manual.matchAll(/data-role="(rc-quantity-[a-z]+)"/g)].map(m => m[1]), ['rc-quantity-lines', 'rc-quantity-all', 'rc-quantity-differences', 'rc-quantity-none'], 'החדש ראשון, אחריו שני הקיימים, ובסוף "לא הגיע כלום" (v417)');
-  assert.match(strip(manual), /^בדוק שורה-שורה בטלפון בדקתי ידנית — כל הכמויות תואמות, המשך לקליטה בדקתי ידנית — יש חוסרים או עודפים לא הגיע כלום — הכל חסר$/);
+  assert.match(strip(manual), /^בדיקה שורה-שורה הכל הגיע כמו בתעודה יש חוסרים או עודפים לא הגיע כלום$/);
   // בקליטה בסריקה — בתוך "בדקת ידנית את הכמויות מול התעודה?"
   r.run(`receiptCountingMode = 'scan'`);
   const folded = r.run('receiptQuantityButtonsHtml()');
   assert.match(folded, /<details data-quantity-picker/);
   assert.deepEqual([...folded.matchAll(/data-role="(rc-quantity-[a-z]+)"/g)].map(m => m[1]), ['rc-quantity-toggle', 'rc-quantity-lines', 'rc-quantity-all', 'rc-quantity-differences']);
-  assert.match(strip(folded), /בדקת ידנית את הכמויות מול התעודה\? בדוק שורה-שורה בטלפון כל הכמויות תואמות יש חוסרים או עודפים$/);
+  assert.match(strip(folded), /בדקת ידנית את הכמויות מול התעודה\? בדיקה שורה-שורה הכל הגיע כמו בתעודה יש חוסרים או עודפים$/);
   // הלחיצה במסך — פותחת את הבדיקה
   r.click('rc-quantity-lines');
   assert.equal(review(r).mode, 'lines'); assert.equal(r.run('receiptCountingMode'), 'manual');
@@ -263,7 +263,7 @@ test('5. נשמר בטיוטה וממשיך מאותו מקום; החלון חו
   // "חזרה" ו"יש חוסרים או עודפים" — החלון כמו שהיה תמיד
   again.run('closeReceiptQuantityReview(); startReceiptQuantityReview(false)');
   assert.equal(again.run(`$('receiptQuantityTitle').textContent`), 'חוסרים ועודפים');
-  assert.equal(again.run(`$('receiptQuantityIntro').textContent`), 'סמן רק את ההפרשים שמצאת. בסיום תאשר ששאר הכמויות תואמות.');
+  assert.equal(again.run(`$('receiptQuantityIntro').textContent`), 'סמן רק את מה שחסר או עודף.');
   assert.equal(again.run(`$('receiptQuantitySearch').classList.contains('hidden')`), false);
   assert.equal(again.run(`$('receiptQuantityProgress').className`), 'hidden text-sm font-black text-slate-700 mt-2');
   assert.equal(again.run(`$('receiptQuantityConfirm').textContent`), 'אשר הפרשים — שאר הכמויות תואמות');
@@ -305,15 +305,15 @@ test('6. "פירוט לפי תעודת ספק" בהיסטוריה: מה שסומ
   assert.deepEqual(split.map(d => !!d.split), [true, true], 'הכרטיס יודע שהחלוקה אוטומטית');
   const html = strip(r.run('receiptDocSplitHtml(SAVED)'));
   assert.match(html, /תעודת ספק 4471001 .* 5 נספרו .* תעודת ספק 4471002 .* 0 נספרו/);
-  assert.match(html, /הכמויות לפי הבדיקה שורה-שורה בטלפון/);
-  assert.match(html, /מוצר שמופיע בכמה תעודות נספר יחד, והחלוקה בין התעודות אוטומטית — לפי סדר התעודות, והחוסר על האחרונה\./, '412: ההערה על החלוקה');
-  assert.doesNotMatch(html, /שיוך משוער|\*/);
-  // בלי מה שסומן (קליטה ישנה): ההקצאה לפי הסדר — תעודה 1 מתמלאת ראשונה, בניגוד למה שקרה באמת — ומסומנת "שיוך משוער"
+  assert.match(html, /הכמויות לפי מה שסימנת בבדיקה שורה-שורה\./);
+  assert.match(html, /מוצר בכמה תעודות נספר יחד; החוסר נרשם על האחרונה\./, '412: ההערה על החלוקה');
+  assert.doesNotMatch(html, /משוערת|\*/);
+  // בלי מה שסומן (קליטה ישנה): ההקצאה לפי הסדר — תעודה 1 מתמלאת ראשונה, בניגוד למה שקרה באמת — ומסומנת "החלוקה משוערת"
   r.context.OLD = { ...saved, quantityCheck: { method: 'manual', confirmedAt: 1, differences: [] } };
   const old = json(r, 'receiptDocSplit(OLD)');
   assert.deepEqual(old.map(d => [d.assumed, d.byLine, d.rows[0].received]), [[true, undefined, 5], [true, undefined, 0]]);
-  assert.match(strip(r.run('receiptDocSplitHtml(OLD)')), /שיוך משוער/);
-  assert.doesNotMatch(strip(r.run('receiptDocSplitHtml(OLD)')), /הבדיקה שורה-שורה/);
+  assert.match(strip(r.run('receiptDocSplitHtml(OLD)')), /\* המוצר בכמה תעודות — החלוקה ביניהן משוערת \./);
+  assert.doesNotMatch(strip(r.run('receiptDocSplitHtml(OLD)')), /בדיקה שורה-שורה|לפי מה שסימנת/);
   // מה שסומן אינו מתאים לספירה שנשמרה (תיקון אחרי השמירה) — ההנחה כמו קודם
   r.context.EDITED = { ...saved, items: saved.items.map(l => l.productId === 'milk' ? { ...l, qty: 6 } : l) };
   assert.deepEqual(json(r, 'receiptDocSplit(EDITED).map(d => [d.assumed, !!d.byLine])'), [[true, false], [true, false]]);
@@ -324,7 +324,7 @@ test('6. "פירוט לפי תעודת ספק" בהיסטוריה: מה שסומ
   r.run(`receipts = [SAVED]; receiptHistoryFilter = 'all'; renderReceiptsHistory();`);
   const card = strip(r.run('app.innerHTML'));
   assert.match(card, /הכמויות נבדקו שורה-שורה/);
-  assert.match(card, /פירוט לפי תעודת ספק .* הכמויות לפי הבדיקה שורה-שורה בטלפון/);
+  assert.match(card, /פירוט לפי תעודת ספק .* הכמויות לפי מה שסימנת בבדיקה שורה-שורה\./);
   r.run(`receipts = [OLD]; renderReceiptsHistory();`);
   assert.match(strip(r.run('app.innerHTML')), /הכמויות אושרו ידנית/);
 });
@@ -483,9 +483,9 @@ test('11. הכרטיס של "הגיע משהו נוסף" כמו שורת תעו�
   assert.deepEqual(json(r, 'receiptList.map(l => l.productId + " " + l.qty).sort()'), ['butter 4', 'cottage 6', 'cream 2', 'milk 17', 'yogurt 4']);
 });
 
-test('הגרסה עלתה ל-427, כולל ה-service worker', () => {
+test('הגרסה עלתה ל-428, כולל ה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/); // גרסה 427: פשוט יותר
+  assert.match(html, /const APP_VERSION = '428'/); // גרסה 428: קליטה פשוטה
   assert.match(html, /APP_VERSION_LABEL = 'v' \+ APP_VERSION \+ '_line_clear'/);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
 });

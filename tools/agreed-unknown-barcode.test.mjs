@@ -121,7 +121,7 @@ test('1. המקרה מהשטח: כל הקריאות קראו 7290110576660, שא
   assert.deepEqual(pending(c), [{ row: 2, kind: 'new', barcode: GAMADIM }]);
   assert.ok([0, 1, 3, 4, 5].every(i => auditRow(c, i).result === 'match'), 'שאר השורות בתעודה נבדקות כמו קודם');
   const card = strip(cardOf(c));
-  assert.match(card, /^מוצר חדש — עוד לא קיים במאגר ברקוד בשורה 7290110576660 כל הקריאות קראו בשורה את הברקוד הזה, ואין במאגר מוצר איתו\. בדוק שזה הברקוד שמודפס בנייר, והוסף את המוצר פעם אחת — השורה תשויך אליו לבד\. את השם הקריאות לא קראו בבירור — כתוב בחלון את השם שעל המוצר\. /);
+  assert.match(card, /^מוצר חדש — עוד לא קיים במאגר ברקוד בשורה 7290110576660 הברקוד הזה לא במאגר\. בדוק שהוא כמו בנייר, והוסף את המוצר\. השם לא נקרא בבירור — כתוב את השם שעל המוצר\. /);
   assert.match(card, /תעודה מס׳ 407300217891/);
   assert.match(card, /נקרא: מעדן פאוץ ונ — ייתכן שהשם שגוי/, 'מה שנקרא בשורה מוצג כמו שהוא, עם הסימון שהשם לא ודאי');
   assert.match(card, /הוסף את המוצר למאגר המוצר כבר במאגר — בחר אותו בנייר מודפס ברקוד אחר — הקלד אותו$/);
@@ -179,7 +179,7 @@ test('3. מוצר אחר במאגר באותו מחיר ועם שם דומה א�
   assert.deepEqual(pending(b), [{ row: 2, kind: 'new', barcode: GAMADIM }]);
   const card = strip(cardOf(b));
   assert.match(card, /^מוצר חדש — עוד לא קיים במאגר גמדים פאוץ בטעם בננה ברקוד בשורה 7290110576660 /);
-  assert.doesNotMatch(card, /את השם הקריאות לא קראו בבירור|ייתכן שהשם שגוי/);
+  assert.doesNotMatch(card, /השם לא נקרא בבירור|ייתכן שהשם שגוי/);
   b.click('ai-add-unknown-product', '', { doc: '0', row: '2' });
   assert.deepEqual(modal(b), { target: 'ai_manual_new', barcode: GAMADIM, locked: true, name: named, price: '3.9' });
 });
@@ -299,10 +299,10 @@ test('6. השער (419): "בשורה הזאת יש מוצר שעוד לא קיי
   assert.equal(c.scanCalls, 1);
 });
 
-test('7. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
+test('7. הגרסה עלתה ל-428, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/);
-  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(html, /const APP_VERSION = '428'/);
+  assert.match(html, /<title>הזמנות יטבתה - v428 קליטה פשוטה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v428 קליטה פשוטה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
 });

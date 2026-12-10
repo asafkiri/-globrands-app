@@ -126,7 +126,7 @@ test('the last resolved row leaves no approval list or scanner prompt', async ()
   const { c } = setup({ mixed: false });
   c.run('refreshPriceScannerNotice()'); assert.equal(c.node('scanPriceNotice').classList.contains('hidden'), false);
   await c.click('price-confirm-identity', '', approval(view(c)));
-  assert.match(view(c), /אין מה לאשר/); assert.doesNotMatch(view(c), /data-price-row=|data-role="price-confirm-identity"/);
+  assert.match(view(c), /המחירים תואמים ✓/); assert.doesNotMatch(view(c), /data-price-row=|data-role="price-confirm-identity"/);
   assert.equal(c.node('scanPriceNotice').classList.contains('hidden'), true);
 });
 
@@ -134,7 +134,7 @@ test('identity approval leaves missing-page work visible and never reports a cle
   const { c } = setup({ mixed: false, missingPage: true });
   await c.click('price-confirm-identity', '', approval(view(c)));
   assert.equal(report(c).complete, false); assert.equal(report(c).rows[0].capability, 'partial');
-  assert.match(view(c), /data-role="rc-photo-capture"/); assert.doesNotMatch(view(c), /אין מה לאשר/);
+  assert.match(view(c), /data-role="rc-photo-capture"/); assert.doesNotMatch(view(c), /המחירים תואמים ✓/);
 });
 
 test('the checkout summary returns to the active review and discards its stale payment snapshot', async () => {

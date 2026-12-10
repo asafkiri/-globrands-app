@@ -40,7 +40,7 @@ test('an actual price gap has a working yes action; it folds but remains a finan
   assert.equal(report(c).rows[0].paperConfirmed, true);
   assert.equal(c.run('priceAuditPendingRows(receiptPriceAudit()).length'), 0);
   assert.match(html(c), /פערי מחיר שאומתו ונשמרו/);
-  assert.doesNotMatch(html(c), /המחירים שנבדקו תואמים|data-price-row=/);
+  assert.doesNotMatch(html(c), /המחירים תואמים ✓|data-price-row=/);
   assert.equal(c.run('JSON.stringify(aiEvaluateInvoiceScan(aiScanResponse))'), before);
   assert.equal(c.run('JSON.stringify(aiScanResponse.scan.documents[0].__pricePaper)'), paper);
   const reloaded = runtime('yotvata', { data, storage: c.storage });

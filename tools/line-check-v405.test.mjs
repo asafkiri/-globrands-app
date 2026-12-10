@@ -96,7 +96,7 @@ test('1. מסך הצילום: הבדיקה שורה-שורה ראשית, ומת�
   const html = app(c);
   assert.doesNotMatch(html, /rc-photo-start|התחל קליטת מוצרים/, 'v417: הסריקה בלי רשימה ירדה ממסך הצילום');
   assert.match(html, /<button data-role="rc-photo-lines"  class="[^"]*py-4[^"]*text-lg bg-indigo-600 text-white"/, 'הבדיקה שורה-שורה — הכפתור הראשי');
-  assert.match(strip(html), /התחל בדיקה שורה-שורה אפשר לסרוק מוצרים מיד — הרשימה תעלה לבד כשהתעודה תיקרא בלי לעבור שורה-שורה הכל הגיע כמו בתעודה לא הגיע כלום יש חוסרים או עודפים הבחירה תיפתח לבד כשהקריאה תסתיים הקלדת סכום ויחידות ידנית/);
+  assert.match(strip(html), /התחל בדיקה שורה-שורה אפשר לסרוק מוצרים מיד בלי לעבור שורה-שורה הכל הגיע כמו בתעודה לא הגיע כלום יש חוסרים או עודפים הקלדת סכום ויחידות ידנית/);
   for (const role of ['rc-photo-lines', 'rc-photo-all', 'rc-photo-none', 'rc-photo-differences']) assert.match(html, new RegExp('<button data-role="' + role + '"  class='), role + ' פעיל');
   assert.doesNotMatch(html, /rc-photo-quantity|הכמויות נבדקות ידנית|data-photo-counted/, 'הכפתור הישן ירד; בלי ספירה — בלי ההודעה עליה');
   // עמוד שהכיוון שלו לא אושר — הכל כבוי
@@ -105,11 +105,11 @@ test('1. מסך הצילום: הבדיקה שורה-שורה ראשית, ומת�
   for (const role of ['rc-photo-lines', 'rc-photo-all', 'rc-photo-none', 'rc-photo-differences']) assert.match(off, new RegExp('<button data-role="' + role + '" disabled class='), role + ' כבוי');
   // מה שכבר נסרק (קליטה שהתחילה בלי תעודה) — נאמר מעל הכפתור
   c.run(`aiScanDocuments[0].pages[0].orientationConfirmed = true; receiptList = [{ productId: 'milk', name: 'חלב', barcode: '7290000000008', qty: 7 }]; receiptPhotoCaptureOpen = true; renderReceiving()`);
-  assert.match(strip(app(c)), /7 יח׳ כבר נסרקו — הם יסומנו ברשימה כשהתעודה תיקרא\. התחל בדיקה שורה-שורה/);
+  assert.match(strip(app(c)), /7 יח׳ כבר נסרקו — הן יסומנו ברשימה\. התחל בדיקה שורה-שורה/);
   // צירוף נייר לקליטה שנשמרה בלי תעודה — הספירה כבר בפנים: כפתור אחד שקורא את הנייר
   c.run(`receiptAttachTarget = { id: 'r1', label: '1.11' }; renderReceiving()`);
   const attach = app(c);
-  assert.match(attach, /<button data-role="rc-photo-start"  class="[^"]*bg-blue-600 text-white">קרא את התעודה — הבדיקה תרוץ מול הספירה<\/button>/);
+  assert.match(attach, /<button data-role="rc-photo-start"  class="[^"]*bg-blue-600 text-white">קרא את התעודה<\/button>/);
   assert.doesNotMatch(attach, /rc-photo-lines|rc-photo-all|rc-photo-none|rc-photo-differences/);
 });
 
@@ -121,17 +121,17 @@ test('2. הבחירה נפתחת לבד כשהפענוח מסתיים — שור
   assert.equal(a.run('receiptQuantityIntent'), null, 'הבחירה נמחקה'); assert.equal(draft(a).quantityIntent, null);
   assert.deepEqual(json(a, 'buzzes'), [[60, 40, 60]], 'רטט אחד');
   assert.deepEqual(review(a).docs.map(d => d.lines.length), [3, 2]);
-  // "הכל הגיע" — שאלה אחת עם מה שנקרא, ואחריה בדיוק "כל הכמויות תואמות"
+  // "הכל הגיע" — שאלה אחת עם מה שנקרא, ואחריה בדיוק "הכל הגיע כמו בתעודה" שבמסך הקליטה
   const b = await twoPapers('all');
   assert.equal(modalOpen(b), false);
   const q = json(b, 'testConfirms');
-  assert.equal(q.length, 1); assert.equal(q[0].title, 'הכל הגיע כמו בתעודה'); assert.equal(q[0].label, 'כן, הכל הגיע');
-  assert.equal(q[0].message, 'נקרא: תעודת ספק 4471001 · ₪114.00 · 3 שורות · 22 יח׳ | תעודת ספק 4471002 · ₪29.00 · 2 שורות · 7 יח׳. לאשר שכל הכמויות תואמות את התעודה?');
+  assert.equal(q.length, 1); assert.equal(q[0].title, 'הכל הגיע כמו בתעודה?'); assert.equal(q[0].label, 'כן, הכל הגיע');
+  assert.equal(q[0].message, 'תעודת ספק 4471001 · ₪114.00 · 3 שורות · 22 יח׳ | תעודת ספק 4471002 · ₪29.00 · 2 שורות · 7 יח׳');
   assert.equal(b.run('receiptQuantityIntent'), null); assert.deepEqual(json(b, 'receiptList'), [], 'לפני האישור — כלום');
   b.run('testConfirms[0].cb()');
   assert.deepEqual(json(b, 'receiptList.map(l => l.productId + " " + l.qty).sort()'), ['cottage 6', 'cream 2', 'milk 17', 'yogurt 4']);
   assert.equal(b.run('receiptQuantityCheckAudit().method'), 'manual');
-  assert.ok(b.run('!!pendingReceipt || currentView === "reconcile"'), 'ממשיך כמו "כל הכמויות תואמות"');
+  assert.ok(b.run('!!pendingReceipt || currentView === "reconcile"'), 'ממשיך כמו "הכל הגיע כמו בתעודה" שבמסך הקליטה');
   // חוסרים ועודפים — החלון הקיים
   const d = await twoPapers('differences');
   assert.equal(modalOpen(d), true); assert.equal(d.run(`$('receiptQuantityTitle').textContent`), 'חוסרים ועודפים');

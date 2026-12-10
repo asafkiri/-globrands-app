@@ -89,7 +89,7 @@ const slip = (rows, overrides = {}) => ({ noteIndex: 0, invoiceNumber: '22229080
 const json = (c, expression) => JSON.parse(c.run('JSON.stringify(' + expression + ')'));
 const card = c => c.run('deliveryCreditsHtml()');
 const reasonLines = html => [...html.matchAll(/<p data-credit-review-reason[^>]*>([^<]*)<\/p>/g)].map(m => m[1]);
-const AUTO_TOAST = 'הזיכוי צורף למשלוח. בסיום הספירה נבדוק איזה חוסר הוא מכסה.';
+const AUTO_TOAST = 'הזיכוי צורף ✓';
 async function readInApp(paper) {
   const data = fixture('yotvata');
   data.products.push(...structuredClone(PRODUCTS));

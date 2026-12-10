@@ -166,12 +166,12 @@ test('2. בדיקת המחירים: המחיר תואם למבצע — בלי ש
   // זהים לאלה של אותה תעודה כשלמבצע אין מינימום
   const same = await note({ system: NO_MINIMUM });
   const panel = r.run('receiptPriceAuditHtml()');
-  assert.match(panel, /<details data-price-panel><summary class="[^"]*text-emerald-800"><span role="status" aria-live="polite">המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר<\/span>/);
+  assert.match(panel, /<details data-price-panel><summary class="[^"]*text-emerald-800"><span role="status" aria-live="polite">המחירים תואמים ✓ · 4 שורות<\/span>/);
   assert.doesNotMatch(panel, /data-price-reviewed|פערי מחיר|data-price-row=|המחיר בתעודה שונה|פער לשורה|data-price-paper-promo/);
   assert.doesNotMatch(panel, ALERT);
   assert.equal(panel, same.run('receiptPriceAuditHtml()'));
   const brief = r.run('receiptPriceAuditHtml(undefined, { summary: true })');
-  assert.equal(strip(brief), 'המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר');
+  assert.equal(strip(brief), 'המחירים תואמים ✓ · 4 שורות');
   assert.equal(brief, same.run('receiptPriceAuditHtml(undefined, { summary: true })'));
   r.run('renderReceiving()'); same.run('renderReceiving()');
   assert.doesNotMatch(app(r), ALERT);
@@ -219,7 +219,7 @@ for (const [intent, name] of [['lines', 'שורה-שורה'], ['all', '"הכל �
     assert.match(screen, /תעודת הספק ₪192\.43 סכום הפריטים (שנסרקו|מהנייר) ₪192\.43 מאוזן ✓/);
     // חלון הסיכום: כמו בכל תעודה תואמת, השורה כמבצע — ושום הודעה על המינימום, לא בחלון ולא במסך שמאחוריו
     const text = strip(summary(r));
-    assert.ok(text.startsWith('המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר חלב 3% בקרטון 1 ליטר התקבל 12 × ₪5.00 ₪60.00'), text.slice(0, 200));
+    assert.ok(text.startsWith('המחירים תואמים ✓ · 4 שורות חלב 3% בקרטון 1 ליטר התקבל 12 × ₪5.00 ₪60.00'), text.slice(0, 200));
     assert.match(text, /משקה מוקה 1 ליטר התקבל 6 × ₪7\.53167 · מבצע 15% ₪45\.19/);
     assert.match(text, /לא נמצא פער נוסף\./);
     assert.match(text, /לתשלום — מה שהתקבל \(ללא מע״מ\) ₪192\.43 סכום התעודה מהספק: ₪192\.43$/);
@@ -350,7 +350,7 @@ test('8. שתי תעודות שיחד מגיעות למינימום: מבצע ר
   assert.deepEqual(rows.map(x => [x.productId, x.result, x.matchedForms, x.reason, x.expectedOptions[0].label, x.promo.belowMinimum, x.promo.basketUnits, x.promo.minUnits]),
     [['mocha', 'match', ['מבצע בתוקף'], 'המחיר תואם: מבצע בתוקף', 'מבצע בתוקף', undefined, 12, 12], ['banana', 'match', ['מבצע בתוקף'], 'המחיר תואם: מבצע בתוקף', 'מבצע בתוקף', undefined, 12, 12]]);
   const panel = r.run('receiptPriceAuditHtml()');
-  assert.match(panel, /המחירים שנבדקו תואמים · 4 שורות · אין מה לאשר/);
+  assert.match(panel, /המחירים תואמים ✓ · 4 שורות/);
   assert.doesNotMatch(panel, /פערי מחיר|data-price-reviewed/); assert.doesNotMatch(panel, ALERT);
   await checkLines(r);
   assert.equal(r.run('aiScanEvaluation.grantedPromos.size'), 0, 'במנוע המינימום הושג (12 יח׳ בשתי התעודות)');
@@ -479,10 +479,10 @@ test('10. מסך התוצאות אומר מה באמת נמצא: פער מחיר
   assert.deepEqual([only(['price']), only(['price', 'promo_missing', 'printed_promo']), only(['price', 'shortage']), only(['surplus']), only(['printed_promo']), only([])], [1, 2, 0, 0, 0, 0]);
 });
 
-test('11. הגרסה עלתה ל-427, כולל הכותרת וה-service worker', () => {
+test('11. הגרסה עלתה ל-428, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '427'/);
-  assert.match(html, /<title>הזמנות יטבתה - v427 פשוט יותר<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v427 פשוט יותר</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v427/);
+  assert.match(html, /const APP_VERSION = '428'/);
+  assert.match(html, /<title>הזמנות יטבתה - v428 קליטה פשוטה<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v428 קליטה פשוטה</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
 });

@@ -78,7 +78,7 @@ test('מוצר שפרוס על שתי תעודות מסומן כשיוך משו�
   assert.equal(d[1].rows[1].spans, false, 'קפה רק על אחת');
   assert.equal(d[0].assumed, true);
   const text = html_(base(12, 4));
-  assert.match(text, /שיוך משוער/);
+  assert.match(text, /\* המוצר בכמה תעודות — החלוקה ביניהן <b>משוערת<\/b>\./);
   assert.match(text, /שורה אחת/, 'ניסוח יחיד/רבים תקין');
   assert.doesNotMatch(text, /1 שורות/);
 });
@@ -89,7 +89,7 @@ test('בלי מוצר חוצה-תעודות אין הנחת שיוך ואין כ
   rc.items = [{ productId: 'milk', qty: 10 }, { productId: 'coffee', qty: 4 }];
   const d = split(rc);
   assert.equal(d.every(x => x.assumed === false), true);
-  assert.doesNotMatch(html_(rc), /שיוך משוער/);
+  assert.doesNotMatch(html_(rc), /משוערת/);
 });
 
 test('ספירה חסרה לגמרי מוצגת כאפס, לא כשגיאה', () => {

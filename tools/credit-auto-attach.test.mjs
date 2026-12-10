@@ -61,7 +61,7 @@ function finish(c) {
 const credit = (c, i = 0) => json(c, 'receiptDeliveryCredits[' + i + ']');
 const reasons = (c, i = 0) => json(c, 'deliveryCreditReviewReasons(receiptDeliveryCredits[' + i + '])').map(r => r.code);
 const barcodeInputs = html => [...html.matchAll(/<input data-role="delivery-credit-barcode"[^>]*data-row="(\d+)"[^>]*>/g)].map(m => Number(m[1]));
-const AUTO_TOAST = 'הזיכוי צורף למשלוח. בסיום הספירה נבדוק איזה חוסר הוא מכסה.';
+const AUTO_TOAST = 'הזיכוי צורף ✓';
 
 test('a verified credit (two agreed rows, resolved products, a number, negative sums) is attached by itself after the automatic read', async () => {
   const { c, data } = setup();
@@ -163,9 +163,9 @@ test('an auto-attached credit that covers no shortage is still blocked at finish
   await readCredit(c, data, verifiedCredit(data));
   assert.equal(credit(c).status, 'confirmed');
   assert.equal(credit(c).autoConfirmed, true);
-  assert.match(c.run('receivingProgressHtml(receiptTotals())'), /הזיכוי אינו תואם לחוסר/);
+  assert.match(c.run('receivingProgressHtml(receiptTotals())'), /הזיכוי לא תואם לחוסר — בדוק מוצר וכמות\./);
   assert.equal(finish(c), null);
-  assert.match(c.toasts.at(-1), /הזיכוי אינו תואם לחוסר שנספר/);
+  assert.match(c.toasts.at(-1), /^הזיכוי לא תואם לחוסר — בדוק מוצר, כמות וסכום\. זיכוי של משלוח אחר — הסר אותו\.$/);
   assert.equal(c.run('receiptNoteTotal'), 93.8);
 });
 
@@ -243,7 +243,7 @@ test('a response without consensus evidence (v147 shape) or with a dispute stays
   await readCredit(c, data, verifiedCredit(data, { verification: false }));
   assert.equal(credit(c).status, 'review');
   assert.deepEqual(reasons(c), ['unverified']);
-  assert.match(card(c), /<p data-credit-review-reason[^>]*>הקריאה לא אומתה בשרת — בדוק את המוצרים, הכמויות והסכומים מול הנייר<\/p>/);
+  assert.match(card(c), /<p data-credit-review-reason[^>]*>בדוק מוצרים, כמויות וסכומים מול הנייר<\/p>/);
   assert.equal(c.run("deliveryCreditConfirm('credit-1')"), true, 'the worker can still attach it by hand');
   assert.equal(credit(c).autoConfirmed, false);
   // A summary the reads did not agree on.
@@ -440,7 +440,7 @@ test('when only one read parsed the card says so instead of claiming a dispute, 
   assert.deepEqual(reasons(c), ['disputed']);
   assert.equal(c.toasts.filter(t => t === AUTO_TOAST).length, 0);
   const html = card(c);
-  assert.match(html, /<p data-credit-review-reason[^>]*>רק קריאה אחת של הנייר הצליחה — בדוק את מספר הזיכוי, המוצרים והכמויות מול הנייר<\/p>/);
+  assert.match(html, /<p data-credit-review-reason[^>]*>בדוק מול הנייר: מספר הזיכוי, מוצרים וכמויות<\/p>/);
   assert.doesNotMatch(html, /לא הסכימו|לא אומת בשרת/, 'no disagreement is claimed, and the number is not reported a second time');
   assert.deepEqual(barcodeInputs(html), [], 'identified rows keep no barcode field');
   assert.match(html, /data-role="delivery-credit-confirm"/);

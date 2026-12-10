@@ -46,7 +46,7 @@ test('corrected paper values drive price review and final payment while the orig
   const { c } = setup(); const original = c.run('JSON.stringify(aiScanResponse.scan.documents[0].__pricePaper)'), catalog = c.run('JSON.stringify(products)');
   await edit(c, 0, 10, 5, 50);
   assert.equal(c.run('paperRowCorrectionProblems().length'), 1);
-  assert.match(c.run('receiptPriceAuditHtml()'), /השורות עדיין אינן תואמות לסיכום החשבונית/);
+  assert.match(c.run('receiptPriceAuditHtml()'), /השורות עדיין לא תואמות לסיכום\.<\/b><p class="mt-1">בדוק שוב מול הנייר\./);
   c.run('finishReceipt()'); assert.equal(c.run('pendingReceipt'), null);
   await edit(c, 1, 6, 7.3, 43.8);
   assert.equal(c.run('paperRowCorrectionProblems().length'), 0);

@@ -24,11 +24,12 @@ async function flushKeepingUpload(c, rounds = 30) {
 const json = (c, expression) => JSON.parse(c.run('JSON.stringify(' + expression + ')'));
 const app = c => c.node('app').innerHTML;
 const creditStatus = c => c.run('receiptDeliveryCredits[0].status');
-const CREDIT_BUTTON = /<button data-role="delivery-credit-add"[^>]*>[^<]*<i[^>]*><\/i> הנהג הביא זיכוי על חוסר\? צלם כאן<\/button>/;
+const CREDIT_BUTTON = /<button data-role="delivery-credit-add"[^>]*>[^<]*<i[^>]*><\/i> יש תעודת זיכוי\? צלם כאן<\/button>/;
 const GATE = /שלב 1 · צילום תעודה/;
+// v428: השורה שהסבירה את הכפתור ירדה ממסך הצילום — הכפתור עצמו אומר מה עושים
 const GATE_HINT = /תעודת זיכוי מהנהג מצלמים בכפתור הירוק — היא נקראת לבד\./;
 const DROP_TOAST = 'זיכוי מהנהג מצורף רק לקליטה עם תעודה.';
-const AUTO_TOAST = 'הזיכוי צורף למשלוח. בסיום הספירה נבדוק איזה חוסר הוא מכסה.';
+const AUTO_TOAST = 'הזיכוי צורף ✓';
 const CONFIRMED_CARD = /<details data-delivery-credit="[^"]+"[^>]*><summary[^>]*>זיכוי שאושר · ₪48\.80 לפני מע״מ · פרטים/;
 // v417: הכפתור הראשי במסך הצילום הוא "התחל בדיקה שורה-שורה" (rc-photo-lines); "התחל קליטת מוצרים" ירד
 const startEnabled = html => /<button data-role="rc-photo-lines"  class="[^"]*bg-indigo-600 text-white"/.test(html)
@@ -116,7 +117,7 @@ test('a: a fresh receipt after a finished no-document receipt starts with a whol
   c.run("currentView = 'receiving'; renderReceiving()");
   assert.match(app(c), GATE);
   assert.match(app(c), CREDIT_BUTTON);
-  assert.match(app(c), GATE_HINT);
+  assert.doesNotMatch(app(c), GATE_HINT, 'v428: no explanation line — the button says what it does');
   assert.match(app(c), /rc-open-nodoc/, '"אין תעודה בכלל" is still offered');
   // v366: the reset of the photo receipt itself clears the flag, whoever calls it.
   assert.equal(c.run('receiptNoDoc = true; yotvataResetPhotoReceipt(); receiptNoDoc'), false);
@@ -142,7 +143,7 @@ test('b: a no-document receipt back on the gate shows the credit button; its rec
   assert.equal(c.run('receiptNoDoc'), true, 'the flag itself changes only with "התחל" or "אין תעודה בכלל"');
   assert.match(app(c), GATE);
   assert.match(app(c), CREDIT_BUTTON, 'v365 hid the section here');
-  assert.match(app(c), GATE_HINT);
+  assert.doesNotMatch(app(c), GATE_HINT, 'v428: no explanation line — the button says what it does');
   assert.match(app(c), /rc-open-nodoc/);
   assert.equal(c.run('deliveryCreditsAllowed()'), true, 'the default follows the screen that is shown');
   // The persisted draft carries the flag: a reload lands on the same gate, with the button.
@@ -255,7 +256,7 @@ test('d: "התחל" is enabled while the gate credit is still read; the invoice 
   assert.equal(c.run('yotvataPhotoReady()'), true, 'readiness never looks at credits');
   assert.equal(c.run('aiScanBusy'), false);
   assert.equal(startEnabled(app(c)), true, 'the start button does not wait for the credit');
-  assert.match(app(c), /קורא את הזיכוי… אפשר להמשיך לצלם את התעודות וללחוץ "התחל בדיקה שורה-שורה"\./, 'the gate shows the reading card, worded for the gate');
+  assert.match(app(c), /קורא את הזיכוי… אפשר להמשיך לצלם\./, 'the gate shows the reading card, worded for the gate');
   assert.doesNotMatch(app(c), /אפשר להמשיך לסרוק מוצרים/, 'the gate has no product scanner, so it never says so');
   c.run('gateCreditObject = receiptDeliveryCredits[0]');
   await c.click('rc-photo-lines'); await flush(c, 5);
@@ -415,8 +416,8 @@ test('g: while gate credits are read, only their cards refresh — the gate\'s d
   assert.match(gateBefore, GATE);
   assert.match(gateBefore, /id="aiDocCam_0"/); assert.match(gateBefore, /SU5WT0lDRQ==/, 'the invoice photo is on the gate');
   const host = c.node('rcDeliveryCredits');
-  assert.match(host.outerHTML, /ממתין לסיום קריאת זיכוי אחר — הזיכוי ייקרא מיד אחריו\. אפשר להמשיך לצלם את התעודות וללחוץ "התחל בדיקה שורה-שורה"\./);
-  assert.doesNotMatch(gateBefore, /ממתין לסיום קריאת זיכוי אחר/, 'the waiting text arrived through the card refresh, not through a render of the gate');
+  assert.match(host.outerHTML, /הזיכוי ייקרא אחרי הזיכוי הקודם\. אפשר להמשיך לצלם\./);
+  assert.doesNotMatch(gateBefore, /הזיכוי ייקרא אחרי הזיכוי הקודם/, 'the waiting text arrived through the card refresh, not through a render of the gate');
   assert.match(gateBefore, /קורא את הזיכוי…/, 'the last full render (the start of B\'s read) showed B reading');
   c.run("receiptDeliveryCredits[1].progress = 'מתחבר מחדש…'; deliveryCreditRefreshCards()");
   assert.match(host.outerHTML, /מתחבר מחדש…/, 'progress text reaches the gate card');
@@ -438,8 +439,8 @@ test('g: while gate credits are read, only their cards refresh — the gate\'s d
 // photo itself, not by the tap; test j), so the card stays visible on the receiving screen and after a reload,
 // and the finish asks for the invoice amount instead of opening the reconcile screen against ₪0.
 const AMOUNT_TOAST = 'לפני האישור חובה להזין לכל תעודה סכום ללא מע״מ';
-const COMPLETE_TOAST = 'לפני הסיום צריך להשלים ולאשר את תעודות הזיכוי שצורפו, או להסיר אותן.';
-const NODOC_TOAST = 'לקליטה בלי תעודה אי אפשר לצרף זיכוי — הסר את הזיכוי או הקלד את נתוני התעודה.';
+const COMPLETE_TOAST = 'קודם אשר או הסר את תעודות הזיכוי.';
+const NODOC_TOAST = 'בלי תעודה אי אפשר לצרף זיכוי — הסר אותו או הקלד את נתוני התעודה.';
 const MILK = qty => `receiptList = [{ productId: 'milk', name: 'חלב בדיקה', barcode: '7290000000008', qty: ${qty} }]; receiptDupConfirmed = true; saveReceiptDraft(); renderReceiving()`;
 // The floating "סיים תעודה" button, as the worker presses it.
 const pressCart = c => { c.run("mainMode = 'receiving'; currentView = 'receiving'"); c.toasts.length = 0; c.events.get('cartBtn:click')({ type: 'click' }); };

@@ -35,7 +35,7 @@ test('unnumbered source shows amount, page, ordinal, paper text and amounts with
   assert.match(view, /עמוד 1 מתוך 1 · שורת מוצר 3 מתוך 4 לפי סדר הקריאה — לפני האחרונה/);
   assert.match(view, /ייתכן שהשם שגוי/);
   assert.match(view, /צילום העמוד אינו זמין במכשיר/);
-  assert.match(view, /המוצר לא ברשימה/);
+  assert.match(view, /מוצר אחר\? הקלד ברקוד/);
   assert.doesNotMatch(view, /שורה לא נקראה/);
   assert.equal(before, c.run('JSON.stringify(aiScanResponse)'));
   assert.equal(c.requests.length, 0);
