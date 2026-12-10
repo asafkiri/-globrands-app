@@ -368,10 +368,10 @@ test('10. סגירה ופתיחה של האפליקציה עם ניסיון תל
   assert.ok(d.toasts.includes('התעודה נשמרה ✓'), d.toasts.join(' | '));
 });
 
-test('11. הגרסה עלתה ל-428, כולל הכותרת וה-service worker', () => {
+test('11. הגרסה עלתה ל-429, כולל הכותרת וה-service worker', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /const APP_VERSION = '428'/);
-  assert.match(html, /<title>הזמנות יטבתה - v428 קליטה פשוטה<\/title>/);
-  assert.match(html, /id="verBadge"[^>]*>v428 קליטה פשוטה</);
-  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v428/);
+  assert.match(html, /const APP_VERSION = '429'/);
+  assert.match(html, /<title>הזמנות יטבתה - v429 שליחה חוזרת<\/title>/);
+  assert.match(html, /id="verBadge"[^>]*>v429 שליחה חוזרת</);
+  assert.match(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /yotvata-v429/);
 });
